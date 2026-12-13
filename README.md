@@ -13,6 +13,7 @@
 | 工具 | 路徑 | 說明 |
 |---|---|---|
 | ⚡ 台電電費計算 | `tools/electricity/` | 依住宅累進電價試算電費，支援兩個月抄表、電表讀數、跨夏月按天數分攤 |
+| 📶 網路速度測試 | `tools/speedtest/` | 測量延遲、抖動、下載與上傳速度（連到 Cloudflare 公開測速伺服器），保留最近 20 筆紀錄 |
 
 ## 目錄結構
 
@@ -36,6 +37,12 @@ tools/
     calc.js                計算邏輯
     i18n.js                這個工具的繁中／英文字串
     app.js                 畫面互動
+  speedtest/
+    index.html             網路測速頁
+    speedtest.css          儀表板樣式
+    engine.js              測速邏輯（延遲、下載、上傳），連到 speed.cloudflare.com
+    i18n.js                這個工具的繁中／英文字串
+    app.js                 畫面互動與測速紀錄
 ```
 
 ## 本機預覽

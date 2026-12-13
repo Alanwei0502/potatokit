@@ -21,6 +21,12 @@
       "short_name": "電費",
       "url": "tools/electricity/",
       "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "網路速度測試",
+      "short_name": "測速",
+      "url": "tools/speedtest/",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

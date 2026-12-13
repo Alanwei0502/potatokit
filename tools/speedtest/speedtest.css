@@ -1,0 +1,105 @@
+/* 網路速度測試：儀表板與指標卡（沿用 PotatoKit 貼紙風格） */
+
+.speed-card { text-align: center; }
+
+.gauge-wrap { position: relative; max-width: 340px; margin: 0 auto; }
+.gauge { display: block; width: 100%; height: auto; overflow: visible; }
+.gauge path { fill: none; stroke-linecap: round; }
+.gauge-outline { stroke: var(--outline); stroke-width: 30; }
+.gauge-track { stroke: var(--line); stroke-width: 22; }
+.gauge-fill { stroke: var(--hat); stroke-width: 22; transition: stroke-dasharray 0.25s linear, stroke 0.3s; }
+.speed-card[data-phase="upload"] .gauge-fill { stroke: var(--toolbox); }
+.gauge-needle { transition: transform 0.25s linear; }
+.gauge-needle line { stroke: var(--outline); stroke-width: 6; stroke-linecap: round; }
+.gauge-needle circle { fill: var(--hat); stroke: var(--outline); stroke-width: 4; }
+.speed-card[data-phase="upload"] .gauge-needle circle { fill: var(--toolbox); }
+.gauge-tick { font: 700 10px var(--font-display); fill: var(--muted); text-anchor: middle; dominant-baseline: middle; }
+
+.gauge-readout {
+  display: flex; align-items: baseline; justify-content: center; gap: 6px;
+  margin-top: 4px;
+}
+.gauge-value {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.2rem, 11vw, 3rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.gauge-unit { color: var(--muted); font-size: 1rem; font-weight: 700; }
+
+.phase { font-family: var(--font-display); font-weight: 800; margin: 14px 0 8px; min-height: 1.6em; }
+.progress {
+  height: 10px;
+  max-width: 340px;
+  margin: 0 auto 18px;
+  border: 2.5px solid var(--outline);
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.progress span { display: block; height: 100%; width: 0; background: var(--hat); transition: width 0.2s linear; }
+.speed-card[data-phase="upload"] .progress span { background: var(--toolbox); }
+
+.go-btn { font-size: 1.15rem; padding: 12px 34px; min-width: 9em; }
+.go-btn.stop { background: var(--surface); color: var(--text); }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
+  text-align: left;
+}
+.metric {
+  border: 2.5px solid var(--outline);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: var(--surface);
+  box-shadow: var(--pop-sm);
+  min-width: 0;
+  transition: background 0.2s;
+}
+.metric.active { background: var(--accent-soft); }
+.metric-label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
+.metric-value {
+  display: inline-block;
+  margin-top: 2px;
+  margin-right: 4px;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.metric-unit { color: var(--muted); font-size: 0.8rem; }
+.dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--outline); flex: none; }
+.dot-down { background: var(--hat); }
+.dot-up { background: var(--toolbox); }
+.dot-ping { background: var(--potato); }
+.dot-jitter { background: var(--surface); }
+
+.server-info { margin: 14px 0 0; }
+.server-info:empty, #error:empty { display: none; }
+
+.verdict-list, .about-list { margin: 0; padding-left: 0; list-style: none; }
+.verdict-list li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 2px solid var(--line); }
+.verdict-list li:last-child { border-bottom: 0; }
+.verdict-list .mark { flex: none; width: 1.4em; text-align: center; }
+.verdict-list li.no { color: var(--muted); }
+.about-list li { position: relative; padding-left: 1.1em; margin-bottom: 6px; font-size: 0.92rem; }
+.about-list li::before { content: "•"; position: absolute; left: 0; color: var(--hat-deep); font-weight: 900; }
+
+.history-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.link-btn {
+  font: inherit; font-size: 0.85rem; font-weight: 700;
+  color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.link-btn[hidden], .history-table:has(tbody:empty) { display: none; }
+.history-table td:first-child { color: var(--muted); }
+#history-empty[hidden] { display: none; }
+
+@media (max-width: 560px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .metric-value { font-size: 1.4rem; }
+}

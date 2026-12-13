@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="st.title">網路速度測試｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: st.desc" content="測量網路的延遲、下載與上傳速度，並保留最近的測試紀錄。">
+  <meta name="theme-color" content="#2f2c2a">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../assets/icons/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="PotatoKit">
+  <script src="../../assets/core.js"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="speedtest.css">
+  <script src="../../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="../../"><img src="../../assets/badge.png" alt=""><span>Potato<span class="kit">Kit</span></span></a>
+      <span class="crumb" data-i18n="tool.speedtest.name">網路速度測試</span>
+      <div class="header-actions" data-header-actions></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title"><span class="tool-icon">📶</span><h1 data-i18n="tool.speedtest.name">網路速度測試</h1></div>
+    <p class="lead" data-i18n="st.lead">測量延遲、下載與上傳速度。測試會連到離你最近的 Cloudflare 機房，只傳送隨機的測試資料。</p>
+
+    <section class="card speed-card" aria-live="polite">
+      <div class="gauge-wrap">
+        <svg class="gauge" viewBox="0 0 260 158" aria-hidden="true">
+          <path class="gauge-outline" d="M 30 140 A 100 100 0 0 1 230 140" pathLength="100"/>
+          <path class="gauge-track" d="M 30 140 A 100 100 0 0 1 230 140" pathLength="100"/>
+          <path class="gauge-fill" id="gauge-fill" d="M 30 140 A 100 100 0 0 1 230 140" pathLength="100" stroke-dasharray="0 100"/>
+          <g id="gauge-ticks"></g>
+          <g id="gauge-needle" class="gauge-needle" transform="rotate(-90 130 140)">
+            <line x1="130" y1="140" x2="130" y2="62"/>
+            <circle cx="130" cy="140" r="9"/>
+          </g>
+        </svg>
+        <div class="gauge-readout">
+          <span class="gauge-value" id="gauge-value">0</span>
+          <span class="gauge-unit" id="gauge-unit">Mbps</span>
+        </div>
+      </div>
+
+      <p class="phase" id="phase" data-i18n="st.phase.idle">準備好就按開工！</p>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+      <button type="button" class="btn go-btn" id="go" data-i18n="st.start">開始測速</button>
+
+      <div class="metrics">
+        <div class="metric" id="m-down">
+          <span class="metric-label"><span class="dot dot-down"></span><span data-i18n="st.down">下載</span></span>
+          <b class="metric-value" id="v-down">—</b><span class="metric-unit">Mbps</span>
+        </div>
+        <div class="metric" id="m-up">
+          <span class="metric-label"><span class="dot dot-up"></span><span data-i18n="st.up">上傳</span></span>
+          <b class="metric-value" id="v-up">—</b><span class="metric-unit">Mbps</span>
+        </div>
+        <div class="metric" id="m-ping">
+          <span class="metric-label"><span class="dot dot-ping"></span><span data-i18n="st.ping">延遲</span></span>
+          <b class="metric-value" id="v-ping">—</b><span class="metric-unit">ms</span>
+        </div>
+        <div class="metric" id="m-jitter">
+          <span class="metric-label"><span class="dot dot-jitter"></span><span data-i18n="st.jitter">抖動</span></span>
+          <b class="metric-value" id="v-jitter">—</b><span class="metric-unit">ms</span>
+        </div>
+      </div>
+
+      <p class="note server-info" id="server-info"></p>
+      <p class="note" id="error" role="alert"></p>
+    </section>
+
+    <section class="card verdict-card" id="verdict" hidden>
+      <h2 data-i18n="st.verdict">這個速度可以…</h2>
+      <ul class="verdict-list" id="verdict-list"></ul>
+    </section>
+
+    <section class="card">
+      <div class="history-head">
+        <h2 data-i18n="st.history">最近的測試</h2>
+        <button type="button" class="link-btn" id="clear-history" data-i18n="st.clear" hidden>清除紀錄</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th data-i18n="st.th.time">時間</th>
+              <th><span data-i18n="st.down">下載</span></th>
+              <th><span data-i18n="st.up">上傳</span></th>
+              <th><span data-i18n="st.ping">延遲</span></th>
+            </tr>
+          </thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+      <p class="note" id="history-empty" data-i18n="st.history.empty">還沒有紀錄。測一次看看吧！</p>
+      <p class="note" data-i18n="st.history.note">紀錄只存在這台裝置的瀏覽器裡，最多保留 20 筆；速度單位為 Mbps，延遲單位為 ms。</p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="st.about">關於這個測試</h2>
+      <ul class="about-list">
+        <li data-i18n="st.about.1">延遲：連續送出 20 個小請求，取中位數；抖動是相鄰兩次延遲差值的平均。</li>
+        <li data-i18n="st.about.2">下載／上傳：同時開 4 條連線傳送資料約 8 秒，扣掉剛開始加速的時段後取平均。</li>
+        <li data-i18n="st.about.3">網速越快用掉的流量越多，高速網路一次完整測試約 200–250 MB，用行動網路時請留意。</li>
+        <li data-i18n="st.about.4">結果會受 Wi‑Fi 訊號、同時使用網路的裝置、瀏覽器效能影響，建議多測幾次比較。</li>
+      </ul>
+      <p class="note">
+        <span data-i18n="st.source">測速伺服器：</span><a href="https://speed.cloudflare.com/" target="_blank" rel="noopener">Cloudflare Speed Test</a><span data-i18n="st.sourceEnd">（PotatoKit 與 Cloudflare 無關聯）。</span>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
+
+  <script src="engine.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
