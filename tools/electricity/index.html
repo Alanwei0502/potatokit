@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="el.title">台電電費計算｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: el.desc" content="依台電住宅累進電價試算電費，支援兩個月抄表、跨夏月按日數分攤。">
+  <meta name="theme-color" content="#2f2c2a">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../assets/icons/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="PotatoKit">
+  <script src="../../assets/core.js"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <script src="../../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="../../"><img src="../../assets/badge.png" alt=""><span>Potato<span class="kit">Kit</span></span></a>
+      <span class="crumb" data-i18n="tool.electricity.name">台電電費計算</span>
+      <div class="header-actions" data-header-actions></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title"><span class="tool-icon">⚡</span><h1 data-i18n="tool.electricity.name">台電電費計算</h1></div>
+    <p class="lead"><span data-i18n="el.lead">依台電「表燈非時間電價－住宅用」累進費率試算。</span><span id="rate-version"></span></p>
+
+    <form class="card" id="form" autocomplete="off" onsubmit="return false">
+      <div class="field">
+        <span class="label" data-i18n="el.cycle">抄表週期</span>
+        <div class="segmented">
+          <input type="radio" name="months" id="m2" value="2" checked><label for="m2" data-i18n="el.cycle.2">兩個月一期</label>
+          <input type="radio" name="months" id="m1" value="1"><label for="m1" data-i18n="el.cycle.1">每月一期</label>
+        </div>
+        <div class="hint" data-i18n="el.cycle.hint">一般住家是兩個月抄表一次，級距度數會乘以 2。</div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-i18n="el.usage">用電量</span>
+        <div class="segmented">
+          <input type="radio" name="input-mode" id="mode-kwh" value="kwh" checked><label for="mode-kwh" data-i18n="el.usage.kwh">直接輸入度數</label>
+          <input type="radio" name="input-mode" id="mode-meter" value="meter"><label for="mode-meter" data-i18n="el.usage.meter">用電表讀數</label>
+        </div>
+      </div>
+
+      <div class="field" id="kwh-group">
+        <label for="kwh" data-i18n="el.kwh">本期用電度數（度）</label>
+        <input type="number" id="kwh" min="0" step="1" inputmode="numeric" value="600">
+      </div>
+
+      <div class="row hidden" id="meter-group">
+        <div class="field">
+          <label for="prev-reading" data-i18n="el.prev">上期電表讀數</label>
+          <input type="number" id="prev-reading" min="0" step="1" inputmode="numeric" data-i18n-attr="placeholder: el.eg1" placeholder="例如 12345">
+        </div>
+        <div class="field">
+          <label for="curr-reading" data-i18n="el.curr">本期電表讀數</label>
+          <input type="number" id="curr-reading" min="0" step="1" inputmode="numeric" data-i18n-attr="placeholder: el.eg2" placeholder="例如 12945">
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-i18n="el.season">電價季節</span>
+        <div class="segmented">
+          <input type="radio" name="season" id="s-auto" value="auto" checked><label for="s-auto" data-i18n="el.season.auto">依抄表日期</label>
+          <input type="radio" name="season" id="s-non" value="nonSummer"><label for="s-non" data-i18n="el.season.non">非夏月</label>
+          <input type="radio" name="season" id="s-summer" value="summer"><label for="s-summer" data-i18n="el.season.summer">夏月</label>
+        </div>
+        <div class="hint" data-i18n="el.season.hint">夏月為 6/1–9/30。計費期間跨夏月與非夏月時，依天數比例分攤。</div>
+      </div>
+
+      <div class="row" id="date-group">
+        <div class="field">
+          <label for="start-date" data-i18n="el.start">上次抄表日</label>
+          <input type="date" id="start-date">
+        </div>
+        <div class="field">
+          <label for="end-date" data-i18n="el.end">本次抄表日</label>
+          <input type="date" id="end-date">
+        </div>
+      </div>
+      <div class="hint" id="days-info"></div>
+    </form>
+
+    <section class="card result-card" id="result" aria-live="polite">
+      <div class="result-total">
+        <span data-i18n="el.total.pre">應繳電費約</span>
+        <span class="amount" id="total">—</span>
+        <span class="unit" data-i18n="el.total.post">元</span>
+        <span class="badge" id="season-badge"></span>
+      </div>
+      <div class="stats">
+        <span><span data-i18n="el.stat.kwh.pre">用電</span> <b id="stat-kwh">—</b> <span data-i18n="el.stat.kwh.post">度</span></span>
+        <span><span data-i18n="el.stat.avg.pre">平均每度</span> <b id="stat-avg">—</b> <span data-i18n="el.stat.avg.post">元</span></span>
+        <span id="stat-monthly-wrap"><span data-i18n="el.stat.month.pre">換算每月</span> <b id="stat-monthly">—</b> <span data-i18n="el.stat.month.post">元</span></span>
+      </div>
+      <div class="tier-bar" id="tier-bar" aria-hidden="true"></div>
+      <p class="note" id="error" role="alert"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="el.breakdown">累進級距明細</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="el.th.tier">級距（本期）</th>
+              <th data-i18n="el.th.kwh">度數</th>
+              <th id="th-price">單價</th>
+              <th data-i18n="el.th.cost">金額</th>
+            </tr>
+          </thead>
+          <tbody id="breakdown"></tbody>
+          <tfoot>
+            <tr><td data-i18n="el.total">合計</td><td id="foot-kwh"></td><td></td><td id="foot-cost"></td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="note" id="mix-note"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="el.rates">目前費率表（每月級距，元／度）</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th data-i18n="el.th.monthly">每月用電</th><th data-i18n="el.season.non">非夏月</th><th data-i18n="el.season.summer">夏月</th></tr></thead>
+          <tbody id="rate-table"></tbody>
+        </table>
+      </div>
+      <p class="note">
+        <span data-i18n="el.disclaimer">試算結果未含帳單上的其他項目（例如公共設施分攤、節電獎勵、代收費用），實際金額以台電帳單為準。</span>
+        <span data-i18n="el.source">費率來源：</span><a href="https://www.taipower.com.tw/" target="_blank" rel="noopener" data-i18n="el.sourceLink">台灣電力公司電價表</a><span data-i18n="el.sourceEnd">。</span>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
+
+  <script src="rates.js"></script>
+  <script src="calc.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

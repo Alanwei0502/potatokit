@@ -1,0 +1,185 @@
+// PotatoKit 核心：深淺色主題、多語系（繁中／英文）、頁首切換按鈕。
+// 放在 <head> 同步載入（不要加 defer），才能在畫面出現前套用主題與語言，避免閃爍。
+(function () {
+  const root = document.documentElement;
+  const LS_THEME = "potatokit.theme";
+  const LS_LANG = "potatokit.lang";
+  const LANGS = ["zh-Hant", "en"];
+  const HTML_LANG = { "zh-Hant": "zh-Hant-TW", en: "en" };
+
+  const read = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+
+  // ---------- 主題 ----------
+  const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  let themePref = read(LS_THEME);                       // "light" | "dark" | null（跟隨系統）
+  if (themePref !== "light" && themePref !== "dark") themePref = null;
+  const effectiveTheme = () => themePref || (media && media.matches ? "dark" : "light");
+  function applyTheme() {
+    root.dataset.theme = effectiveTheme();
+    updateButtons();
+  }
+  if (media) {
+    const onChange = () => { if (!themePref) applyTheme(); };
+    media.addEventListener ? media.addEventListener("change", onChange) : media.addListener(onChange);
+  }
+
+  // ---------- 語言 ----------
+  function detectLang() {
+    const list = navigator.languages || [navigator.language || ""];
+    for (const l of list) {
+      const s = String(l).toLowerCase();
+      if (s.startsWith("zh")) return "zh-Hant";
+      if (s.startsWith("en")) return "en";
+    }
+    return "zh-Hant";
+  }
+  let lang = read(LS_LANG);
+  if (!LANGS.includes(lang)) lang = detectLang();
+  root.lang = HTML_LANG[lang];
+
+  const dicts = { "zh-Hant": {}, en: {} };
+
+  /** 翻譯：找不到時退回繁中，再找不到就回傳 key。{name} 會被 vars 取代。 */
+  function t(key, vars) {
+    let s = dicts[lang][key];
+    if (s == null) s = dicts["zh-Hant"][key];
+    if (s == null) return key;
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m));
+    return s;
+  }
+
+  /** 套用到頁面：data-i18n="key" 換文字；data-i18n-attr="屬性:key; 屬性:key" 換屬性 */
+  function apply(scope) {
+    const el = scope || document;
+    el.querySelectorAll("[data-i18n]").forEach((n) => { n.textContent = t(n.dataset.i18n); });
+    el.querySelectorAll("[data-i18n-attr]").forEach((n) => {
+      n.dataset.i18nAttr.split(";").forEach((pair) => {
+        const [attr, key] = pair.split(":").map((x) => x && x.trim());
+        if (attr && key) n.setAttribute(attr, t(key));
+      });
+    });
+    updateButtons();
+    root.removeAttribute("data-i18n-pending");
+  }
+
+  function setLang(next) {
+    if (!LANGS.includes(next) || next === lang) return;
+    lang = next;
+    write(LS_LANG, lang);
+    root.lang = HTML_LANG[lang];
+    apply();
+    document.dispatchEvent(new CustomEvent("potatokit:langchange", { detail: { lang } }));
+  }
+
+  // 非繁中時，先把內容藏起來直到翻譯套用完成，避免先閃過中文（最多 1.5 秒保險）
+  if (lang !== "zh-Hant") {
+    root.setAttribute("data-i18n-pending", "");
+    setTimeout(() => root.removeAttribute("data-i18n-pending"), 1500);
+  }
+
+  // ---------- 頁首按鈕 ----------
+  const ICON_SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>';
+  const ICON_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+
+  function updateButtons() {
+    const themeBtn = document.getElementById("theme-toggle");
+    if (themeBtn) {
+      const dark = effectiveTheme() === "dark";
+      themeBtn.innerHTML = dark ? ICON_SUN : ICON_MOON;
+      const label = t(dark ? "theme.toLight" : "theme.toDark");
+      themeBtn.setAttribute("aria-label", label);
+      themeBtn.title = label;
+    }
+    const langBtn = document.getElementById("lang-toggle");
+    if (langBtn) {
+      langBtn.textContent = lang === "en" ? "中" : "EN";
+      const label = t("lang.switch");
+      langBtn.setAttribute("aria-label", label);
+      langBtn.title = label;
+      langBtn.lang = lang === "en" ? "zh-Hant" : "en";
+    }
+  }
+
+  function mountButtons() {
+    const slot = document.querySelector("[data-header-actions]");
+    if (!slot || slot.childElementCount) return;
+    slot.innerHTML =
+      '<button type="button" class="icon-btn" id="lang-toggle"></button>' +
+      '<button type="button" class="icon-btn" id="theme-toggle"></button>';
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      themePref = effectiveTheme() === "dark" ? "light" : "dark";
+      write(LS_THEME, themePref);
+      applyTheme();
+    });
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      setLang(lang === "en" ? "zh-Hant" : "en");
+    });
+  }
+
+  applyTheme();
+
+  document.addEventListener("DOMContentLoaded", () => {
+    mountButtons();
+    apply();
+  });
+
+  // ---------- 共用字串（頁首、頁尾、首頁、安裝提示） ----------
+  function add(more) {
+    for (const l of LANGS) Object.assign(dicts[l], more[l] || {});
+  }
+
+  add({
+    "zh-Hant": {
+      "theme.toLight": "切換為淺色模式",
+      "theme.toDark": "切換為深色模式",
+      "lang.switch": "Switch to English",
+      "brand.subtitle": "馬鈴薯工具箱",
+      "footer.home": "PotatoKit 馬鈴薯工具箱 · 結果僅供參考",
+      "footer.back": "← 回馬鈴薯工具箱",
+      "install.title": "📱 把馬鈴薯帶回家",
+      "install.hint": "加到手機主畫面，像 App 一樣一點就開，不用再開瀏覽器。",
+      "install.ios": "在 Safari 點下方「分享」按鈕 → 選「加入主畫面」，就能像 App 一樣直接打開。",
+      "install.btn": "安裝 App",
+      "home.title": "PotatoKit 馬鈴薯工具箱",
+      "home.desc": "PotatoKit 馬鈴薯工具箱：電費試算等生活實用小工具，全部在你的裝置上處理，可安裝成 App、離線使用。",
+      "home.bubble": "懶得弄？交給馬鈴薯。",
+      "home.intro": "這顆馬鈴薯每天提著工具箱上工，看起來很累，但交代的事都會做好。所有處理都在你的裝置上完成，不上傳資料，離線也能用。",
+      "home.mascotAlt": "PotatoKit 吉祥物：戴著黃色安全帽、提著紅色工具箱、一臉疲憊的馬鈴薯工人",
+      "home.go": "開工",
+      "home.more.title": "更多工具",
+      "home.more.desc": "馬鈴薯正在慢慢打包下一個工具…",
+      "tool.electricity.name": "台電電費計算",
+      "tool.electricity.desc": "輸入度數或電表讀數，依住宅累進電價試算夏月／非夏月電費。",
+    },
+    en: {
+      "theme.toLight": "Switch to light mode",
+      "theme.toDark": "Switch to dark mode",
+      "lang.switch": "切換為繁體中文",
+      "brand.subtitle": "The Potato Toolbox",
+      "footer.home": "PotatoKit · Results are estimates only",
+      "footer.back": "← Back to PotatoKit",
+      "install.title": "📱 Take the potato home",
+      "install.hint": "Add it to your home screen and open it like an app — no browser needed.",
+      "install.ios": "In Safari, tap Share → “Add to Home Screen” to open it like an app.",
+      "install.btn": "Install app",
+      "home.title": "PotatoKit — The Potato Toolbox",
+      "home.desc": "PotatoKit: handy everyday tools, like a Taipower electricity bill estimator. Everything runs on your device, installs as an app and works offline.",
+      "home.bubble": "Can't be bothered? Hand it to the potato.",
+      "home.intro": "This potato clocks in every day with its toolbox. It looks exhausted, but it always gets the job done. Everything runs on your device — nothing is uploaded, and it works offline.",
+      "home.mascotAlt": "PotatoKit mascot: a tired-looking potato worker in a yellow hard hat, carrying a red toolbox",
+      "home.go": "Clock in",
+      "home.more.title": "More tools",
+      "home.more.desc": "The potato is slowly packing the next tool…",
+      "tool.electricity.name": "Taipower Bill Calculator",
+      "tool.electricity.desc": "Enter kWh or meter readings to estimate your bill under Taipower's tiered residential rates, summer or not.",
+    },
+  });
+
+  window.PotatoKit = {
+    t, add, apply, setLang,
+    get lang() { return lang; },
+    get theme() { return effectiveTheme(); },
+    locale: () => (lang === "en" ? "en-US" : "zh-TW"),
+  };
+})();

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="home.title">PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: home.desc" content="PotatoKit 馬鈴薯工具箱：電費試算等生活實用小工具，全部在你的裝置上處理，可安裝成 App、離線使用。">
+  <meta name="theme-color" content="#2f2c2a">
+  <meta property="og:title" content="PotatoKit 馬鈴薯工具箱">
+  <meta property="og:description" content="懶得弄？交給馬鈴薯。">
+  <meta property="og:image" content="assets/icons/icon-512.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="PotatoKit">
+  <script src="assets/core.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="./"><img src="assets/badge.png" alt=""><span>Potato<span class="kit">Kit</span></span></a>
+      <div class="header-actions" data-header-actions></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img class="mascot" src="assets/potatokit.png" data-i18n-attr="alt: home.mascotAlt" alt="PotatoKit 吉祥物：戴著黃色安全帽、提著紅色工具箱、一臉疲憊的馬鈴薯工人">
+      <div>
+        <div class="bubble" data-i18n="home.bubble">懶得弄？交給馬鈴薯。</div>
+        <h1>Potato<span class="kit">Kit</span></h1>
+        <p class="subtitle" data-i18n="brand.subtitle">馬鈴薯工具箱</p>
+        <p data-i18n="home.intro">這顆馬鈴薯每天提著工具箱上工，看起來很累，但交代的事都會做好。所有處理都在你的裝置上完成，不上傳資料，離線也能用。</p>
+      </div>
+    </section>
+
+    <div class="install card" id="install" hidden>
+      <div>
+        <strong data-i18n="install.title">📱 把馬鈴薯帶回家</strong>
+        <p class="install-hint" data-i18n="install.hint">加到手機主畫面，像 App 一樣一點就開，不用再開瀏覽器。</p>
+      </div>
+      <button type="button" class="btn" data-i18n="install.btn">安裝 App</button>
+    </div>
+
+    <div class="tool-grid">
+      <a class="tool-card" href="tools/electricity/">
+        <span class="tool-icon">⚡</span>
+        <h3 data-i18n="tool.electricity.name">台電電費計算</h3>
+        <p data-i18n="tool.electricity.desc">輸入度數或電表讀數，依住宅累進電價試算夏月／非夏月電費。</p>
+        <span class="tag" data-i18n="home.go">開工</span>
+      </a>
+      <div class="tool-card placeholder">
+        <span class="tool-icon">🧰</span>
+        <h3 data-i18n="home.more.title">更多工具</h3>
+        <p data-i18n="home.more.desc">馬鈴薯正在慢慢打包下一個工具…</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" data-i18n="footer.home">PotatoKit 馬鈴薯工具箱 · 結果僅供參考</footer>
+</body>
+</html>
