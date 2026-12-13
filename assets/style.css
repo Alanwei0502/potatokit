@@ -232,8 +232,11 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 22px;
 }
+/* 卡片改成直向排列，讓「開工」按鈕不論描述多長都貼齊卡片底部 */
 .tool-card {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   text-decoration: none;
   color: inherit;
   font-weight: normal;
@@ -247,10 +250,10 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
 .tool-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--shadow-color); }
 .tool-card:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--shadow-color); }
 .tool-card h3 { margin: 10px 0 4px; font-size: 1.15rem; }
-.tool-card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.tool-card p { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
 .tool-card .tag {
   display: inline-block;
-  margin-top: 12px;
+  margin-top: auto;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 0.85rem;
