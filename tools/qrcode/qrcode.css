@@ -49,7 +49,9 @@
   font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer;
 }
 .pass-toggle::before { content: ""; position: absolute; inset: -6px -4px; } /* 加大觸控範圍到 44px */
-.field-check { display: flex; align-items: flex-end; }
+/* 勾選框和旁邊的下拉選單對齊：用跟輸入框一樣的上下內距和邊框，高度就會一樣 */
+.type-panel .row > .field.field-check { display: flex; align-items: flex-end; margin-bottom: 18px; }
+.field-check .check { padding: 10px 0; border: 2.5px solid transparent; font-size: 1.05rem; line-height: normal; }
 
 /* ---- 預覽 ---- */
 .qr-preview { text-align: center; }
