@@ -42,6 +42,7 @@ window.PotatoKit.add({
     "qr.print": "列印",
 
     "qr.look": "外觀",
+    "qr.export": "下載與列印",
     "qr.ecl": "容錯等級",
     "qr.ecl.hint": "被弄髒或擋住多少還能掃。越高越耐用，但圖案越密。一般用 M 就好。",
     "qr.ecl.locked": "放了中間圖片，容錯固定為 H。",
@@ -110,6 +111,7 @@ window.PotatoKit.add({
     "qr.print": "Print",
 
     "qr.look": "Appearance",
+    "qr.export": "Download & print",
     "qr.ecl": "Error correction",
     "qr.ecl.hint": "How much can be dirty or covered and still scan. Higher is sturdier but denser. M is fine for most uses.",
     "qr.ecl.locked": "With a logo in the middle, error correction is fixed at H.",

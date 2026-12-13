@@ -102,7 +102,7 @@
       </form>
 
       <!-- 預覽 -->
-      <section class="card qr-preview" id="preview-card" aria-live="polite">
+      <section class="card qr-preview" id="preview-card">
         <div class="qr-stage" id="qr-stage">
           <div class="qr-empty" id="qr-empty">
             <span aria-hidden="true">🔳</span>
@@ -111,15 +111,11 @@
           <div class="qr-svg" id="qr-svg" hidden></div>
         </div>
         <p class="print-caption" id="print-caption"></p>
-        <p class="qr-info" id="qr-info"></p>
-        <p class="qr-check" id="qr-check"></p>
-        <p class="note" id="qr-error" role="alert"></p>
-        <div class="qr-actions" id="qr-actions">
-          <button type="button" class="btn" id="dl-png" data-i18n="qr.dl.png" disabled>下載 PNG</button>
-          <button type="button" class="btn btn-ghost" id="dl-svg" data-i18n="qr.dl.svg" disabled>下載 SVG</button>
-          <button type="button" class="btn btn-ghost" id="copy" data-i18n="qr.copy" hidden disabled>複製圖片</button>
-          <button type="button" class="btn btn-ghost" id="share" data-i18n="qr.share" hidden disabled>分享</button>
-          <button type="button" class="btn btn-ghost" id="print" data-i18n="qr.print" disabled>列印</button>
+        <div class="qr-meta" aria-live="polite">
+          <p class="qr-empty-side" data-i18n="qr.empty">輸入內容，QR Code 就會出現在這裡</p>
+          <p class="qr-info" id="qr-info"></p>
+          <p class="qr-check" id="qr-check"></p>
+          <p class="note" id="qr-error" role="alert"></p>
         </div>
       </section>
 
@@ -169,7 +165,11 @@
           </div>
           <div class="hint" data-i18n="qr.logo.hint">放 Logo 會自動把容錯調到 H，讓被蓋住的部分還能掃到。</div>
         </div>
+      </form>
 
+      <!-- 輸出：放在最後，調好外觀再下載 -->
+      <section class="card qr-export" id="export-card">
+        <h2 data-i18n="qr.export">下載與列印</h2>
         <div class="field">
           <label for="px" data-i18n="qr.px">PNG 尺寸</label>
           <select id="px">
@@ -178,7 +178,14 @@
             <option value="2048" data-i18n="qr.px.print">2048 px（印刷用）</option>
           </select>
         </div>
-      </form>
+        <div class="qr-actions" id="qr-actions">
+          <button type="button" class="btn" id="dl-png" data-i18n="qr.dl.png" disabled>下載 PNG</button>
+          <button type="button" class="btn btn-ghost" id="dl-svg" data-i18n="qr.dl.svg" disabled>下載 SVG</button>
+          <button type="button" class="btn btn-ghost" id="copy" data-i18n="qr.copy" hidden disabled>複製圖片</button>
+          <button type="button" class="btn btn-ghost" id="share" data-i18n="qr.share" hidden disabled>分享</button>
+          <button type="button" class="btn btn-ghost" id="print" data-i18n="qr.print" disabled>列印</button>
+        </div>
+      </section>
     </div>
 
     <section class="card about">

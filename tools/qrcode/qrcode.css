@@ -1,18 +1,39 @@
 /* QR Code 產生器（沿用 PotatoKit 貼紙風格） */
 
-/* 桌機：左邊內容＋外觀，右邊預覽固定；手機：內容 → 預覽 → 外觀 */
+/* 桌機：左邊 內容 → 外觀 → 輸出，右邊預覽一路跟著；
+   手機：內容 → 預覽（捲到頂端就黏住、變小）→ 外觀 → 輸出，調外觀時一直看得到圖案 */
 .qr-layout { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 .qr-layout > .card { margin: 0; }
 @media (min-width: 760px) {
   .qr-layout {
     grid-template-columns: minmax(0, 1fr) 320px;
-    grid-template-areas: "content preview" "options preview";
+    grid-template-areas: "content preview" "options preview" "export preview";
+    grid-template-rows: auto auto 1fr;
     align-items: start;
   }
   .qr-content { grid-area: content; }
   .qr-options { grid-area: options; }
-  .qr-preview { grid-area: preview; position: sticky; top: 76px; }
+  .qr-export { grid-area: export; }
+  .qr-preview { grid-area: preview; position: sticky; top: 18px; }
 }
+@media (max-width: 759.98px) {
+  .qr-preview {
+    position: sticky;
+    top: calc(8px + env(safe-area-inset-top));
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    text-align: left;
+  }
+  .qr-preview .qr-stage { flex: none; width: min(40vw, 168px); max-width: none; margin: 0; border-radius: 10px; }
+  .qr-meta { flex: 1; min-width: 0; text-align: left; }
+  .qr-preview .qr-info { margin-top: 0; }
+  .qr-empty p { display: none; } /* 手機上提示字放到右邊 */
+  .qr-preview:has(.qr-empty:not([hidden])) .qr-empty-side { display: block; }
+}
+.qr-empty-side { display: none; margin: 0; color: var(--muted); font-size: 0.9rem; }
 .about { margin-top: 18px; }
 
 .type-tabs { width: 100%; }
@@ -57,7 +78,7 @@
 .qr-info:empty, #qr-error:empty, .warn-note:empty { display: none; }
 .warn-note { color: var(--toolbox-deep); font-weight: 700; margin: 4px 0 0; }
 [data-theme="dark"] .warn-note { color: var(--accent); }
-.qr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.qr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .qr-actions .btn { flex: 1 1 auto; padding-left: 14px; padding-right: 14px; }
 .qr-actions .btn[hidden] { display: none; }
 .print-caption { display: none; }
@@ -85,10 +106,10 @@ input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 8px; }
 @media print {
   @page { margin: 18mm; }
   body { background: #fff !important; }
-  .site-header, .site-footer, .page-title, .lead, .qr-content, .qr-options, .about,
-  .qr-actions, .qr-check, .qr-info, #qr-error, .sticky-total { display: none !important; }
+  .site-header, .site-footer, .page-title, .lead, .qr-content, .qr-options, .qr-export, .about,
+  .qr-meta, .sticky-total { display: none !important; }
   .qr-layout { display: block; }
-  .qr-preview { border: 0 !important; box-shadow: none !important; background: #fff !important; position: static; }
-  .qr-stage { max-width: 90mm; border: 0; background: #fff; }
+  .qr-preview { display: block !important; border: 0 !important; box-shadow: none !important; background: #fff !important; position: static !important; text-align: center !important; }
+  .qr-stage, .qr-preview .qr-stage { width: 90mm !important; max-width: 90mm !important; margin: 0 auto !important; border: 0; background: #fff; }
   .print-caption { display: block; margin-top: 8mm; font: 800 16pt var(--font-display); color: #000; }
 }

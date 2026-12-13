@@ -217,6 +217,7 @@
   }
 
   $("print").addEventListener("click", () => window.print());
+  $("px").addEventListener("change", saveSettings);
 
   // ---- 中間圖片 ----
   $("logo-file").addEventListener("change", (e) => {

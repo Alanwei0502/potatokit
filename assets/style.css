@@ -596,7 +596,7 @@ body:has(.sticky-total) main { padding-bottom: 100px; }
 
 /* 多行文字框、勾選框 */
 textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
-.check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.check, .field label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; cursor: pointer; font-weight: 600; line-height: 1.3; }
 .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--hat-deep); flex: none; }
 
 /* 共用：次要按鈕、停用狀態、只給報讀器看的元素 */
