@@ -18,7 +18,7 @@
 <body>
   <header class="site-header">
     <div class="inner">
-      <a class="brand" href="../../"><img src="../../assets/badge.png" alt=""><span>Potato<span class="kit">Kit</span></span></a>
+      <a class="brand back" href="../../" data-i18n-attr="aria-label: nav.home" aria-label="回馬鈴薯工具箱首頁"><img src="../../assets/badge.png" alt=""><span>Potato<span class="kit">Kit</span></span></a>
       <span class="crumb" data-i18n="tool.speedtest.name">網路速度測試</span>
       <div class="header-actions" data-header-actions></div>
     </div>
@@ -28,7 +28,7 @@
     <div class="page-title"><span class="tool-icon">📶</span><h1 data-i18n="tool.speedtest.name">網路速度測試</h1></div>
     <p class="lead" data-i18n="st.lead">測量延遲、下載與上傳速度。測試會連到離你最近的 Cloudflare 機房，只傳送隨機的測試資料。</p>
 
-    <section class="card speed-card" aria-live="polite">
+    <section class="card speed-card">
       <div class="gauge-wrap">
         <svg class="gauge" viewBox="0 0 260 158" aria-hidden="true">
           <path class="gauge-outline" d="M 30 140 A 100 100 0 0 1 230 140" pathLength="100"/>
@@ -46,7 +46,7 @@
         </div>
       </div>
 
-      <p class="phase" id="phase" data-i18n="st.phase.idle">準備好就按開工！</p>
+      <p class="phase" id="phase" role="status" data-i18n="st.phase.idle">準備好就開始吧！</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
 
       <button type="button" class="btn go-btn" id="go" data-i18n="st.start">開始測速</button>
@@ -70,6 +70,7 @@
         </div>
       </div>
 
+      <p class="note cell-warn" id="cell-warn" data-i18n="st.cellular" hidden>你現在用的是行動網路，測一次約會用掉 200 MB 以上的流量。</p>
       <p class="note server-info" id="server-info"></p>
       <p class="note" id="error" role="alert"></p>
     </section>

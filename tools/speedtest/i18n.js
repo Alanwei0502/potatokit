@@ -8,11 +8,13 @@ window.PotatoKit.add({
     "st.start": "開始測速",
     "st.again": "再測一次",
     "st.stop": "停止",
-    "st.phase.idle": "準備好就按開工！",
+    "st.phase.idle": "準備好就開始吧！",
     "st.phase.ping": "馬鈴薯在量延遲…",
     "st.phase.download": "馬鈴薯在搬下載的箱子…",
     "st.phase.upload": "馬鈴薯在搬上傳的箱子…",
     "st.phase.done": "收工！測完了。",
+    "st.cellular": "你現在用的是行動網路，測一次約會用掉 200 MB 以上的流量。",
+    "st.announce": "測速完成：下載 {down} Mbps，上傳 {up} Mbps，延遲 {ping} 毫秒。",
     "st.phase.stopped": "已停止。",
     "st.phase.offline": "目前沒有網路連線。",
 
@@ -66,6 +68,8 @@ window.PotatoKit.add({
     "st.phase.download": "The potato is hauling download boxes…",
     "st.phase.upload": "The potato is hauling upload boxes…",
     "st.phase.done": "Clocked out. Test complete!",
+    "st.cellular": "You're on mobile data. One test uses 200 MB or more.",
+    "st.announce": "Test complete: download {down} Mbps, upload {up} Mbps, ping {ping} ms.",
     "st.phase.stopped": "Stopped.",
     "st.phase.offline": "You're offline.",
 

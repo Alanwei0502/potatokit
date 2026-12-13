@@ -28,6 +28,7 @@ window.PotatoKit.add({
     "el.days": "計費期間共 {total} 天：夏月 {summer} 天、非夏月 {non} 天。",
 
     "el.total.pre": "應繳電費約",
+    "el.sticky.go": "看明細 ↓",
     "el.total.post": "元",
     "el.stat.kwh.pre": "用電",
     "el.stat.kwh.post": "度",
@@ -95,6 +96,7 @@ window.PotatoKit.add({
     "el.days": "{total} days in this period: {summer} summer, {non} non‑summer.",
 
     "el.total.pre": "Estimated bill NT$",
+    "el.sticky.go": "Details ↓",
     "el.total.post": "",
     "el.stat.kwh.pre": "Usage",
     "el.stat.kwh.post": "kWh",

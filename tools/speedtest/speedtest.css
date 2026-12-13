@@ -79,7 +79,8 @@
 .dot-jitter { background: var(--surface); }
 
 .server-info { margin: 14px 0 0; }
-.server-info:empty, #error:empty { display: none; }
+.server-info:empty, #error:empty, .cell-warn[hidden] { display: none; }
+.cell-warn { color: var(--accent); font-weight: 700; margin: 12px 0 0; }
 
 .verdict-list, .about-list { margin: 0; padding-left: 0; list-style: none; }
 .verdict-list li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 2px solid var(--line); }

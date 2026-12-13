@@ -17,7 +17,7 @@
 <body>
   <header class="site-header">
     <div class="inner">
-      <a class="brand" href="../../"><img src="../../assets/badge.png" alt=""><span>Potato<span class="kit">Kit</span></span></a>
+      <a class="brand back" href="../../" data-i18n-attr="aria-label: nav.home" aria-label="回馬鈴薯工具箱首頁"><img src="../../assets/badge.png" alt=""><span>Potato<span class="kit">Kit</span></span></a>
       <span class="crumb" data-i18n="tool.electricity.name">台電電費計算</span>
       <div class="header-actions" data-header-actions></div>
     </div>
@@ -47,17 +47,17 @@
 
       <div class="field" id="kwh-group">
         <label for="kwh" data-i18n="el.kwh">本期用電度數（度）</label>
-        <input type="number" id="kwh" min="0" step="1" inputmode="numeric" value="600">
+        <input type="number" id="kwh" min="0" step="1" inputmode="numeric" enterkeyhint="done" value="600">
       </div>
 
       <div class="row hidden" id="meter-group">
         <div class="field">
           <label for="prev-reading" data-i18n="el.prev">上期電表讀數</label>
-          <input type="number" id="prev-reading" min="0" step="1" inputmode="numeric" data-i18n-attr="placeholder: el.eg1" placeholder="例如 12345">
+          <input type="number" id="prev-reading" min="0" step="1" inputmode="numeric" enterkeyhint="next" data-i18n-attr="placeholder: el.eg1" placeholder="例如 12345">
         </div>
         <div class="field">
           <label for="curr-reading" data-i18n="el.curr">本期電表讀數</label>
-          <input type="number" id="curr-reading" min="0" step="1" inputmode="numeric" data-i18n-attr="placeholder: el.eg2" placeholder="例如 12945">
+          <input type="number" id="curr-reading" min="0" step="1" inputmode="numeric" enterkeyhint="done" data-i18n-attr="placeholder: el.eg2" placeholder="例如 12945">
         </div>
       </div>
 
@@ -135,6 +135,13 @@
       </p>
     </section>
   </main>
+
+  <button type="button" class="sticky-total" id="sticky-total" hidden>
+    <span data-i18n="el.total.pre">應繳電費約</span>
+    <b class="amount" id="sticky-amount">—</b>
+    <span data-i18n="el.total.post">元</span>
+    <span class="go" data-i18n="el.sticky.go">看明細 ↓</span>
+  </button>
 
   <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
 

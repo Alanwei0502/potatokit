@@ -19,7 +19,7 @@
   let usedBytes = 0;   // 最近一次測試用掉的流量
 
   const fmtSpeed = (v) =>
-    v == null ? "—" : v.toLocaleString(PK.locale(), { maximumFractionDigits: v < 10 ? 1 : 0, minimumFractionDigits: v < 10 ? 1 : 0 });
+    v == null ? "—" : v === 0 ? "0" : v.toLocaleString(PK.locale(), { maximumFractionDigits: v < 10 ? 1 : 0, minimumFractionDigits: v < 10 ? 1 : 0 });
   const fmtMs = (v) =>
     v == null ? "—" : v.toLocaleString(PK.locale(), { maximumFractionDigits: v < 10 ? 1 : 0, minimumFractionDigits: v < 10 ? 1 : 0 });
 
@@ -45,7 +45,9 @@
 
   function setGauge(value, unit) {
     const f = unit === "Mbps" ? fraction(value || 0) : 0;
-    $("gauge-fill").setAttribute("stroke-dasharray", `${(f * 100).toFixed(2)} 100`);
+    const fill = $("gauge-fill");
+    fill.setAttribute("stroke-dasharray", `${(f * 100).toFixed(2)} 200`);
+    fill.style.visibility = f > 0 ? "visible" : "hidden";
     $("gauge-needle").setAttribute("transform", `rotate(${(-90 + 180 * f).toFixed(2)} ${CX} ${CY})`);
     $("gauge-value").textContent = unit === "ms" ? fmtMs(value) : fmtSpeed(value || 0);
     $("gauge-unit").textContent = unit;
@@ -128,6 +130,22 @@
     setProgress(0);
   }
 
+  // 測試中保持螢幕亮著（手機螢幕關掉會中斷測試）
+  let wakeLock = null;
+  async function keepAwake(on) {
+    try {
+      if (on && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
+      else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch (_) { wakeLock = null; }
+  }
+
+  // 用行動網路時提醒流量
+  function checkCellular() {
+    const c = navigator.connection;
+    $("cell-warn").hidden = !(c && c.type === "cellular");
+  }
+  if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener("change", checkCellular);
+
   // ---- 測試流程 ----
   async function run() {
     if (!navigator.onLine) {
@@ -144,6 +162,7 @@
     resetMetrics();
     $("verdict").hidden = true;
     const signal = ctrl.signal;
+    keepAwake(true);
     const total = { ping: 0.15, download: 0.45, upload: 0.4 };
 
     try {
@@ -187,6 +206,8 @@
       renderServer();
       renderVerdict();
       renderHistory();
+      // 給螢幕報讀器一句完整的結果（測試中的跳動數字不播報）
+      $("phase").textContent = `${t("st.phase.done")} ${t("st.announce", { down: fmtSpeed(last.down), up: fmtSpeed(last.up), ping: fmtMs(last.ping) })}`;
     } catch (err) {
       setProgress(0);
       if (err && err.name === "AbortError") {
@@ -197,6 +218,7 @@
         $("error").textContent = t("st.error");
       }
     } finally {
+      keepAwake(false);
       running = null;
       setButton();
     }
@@ -229,6 +251,8 @@
   });
 
   drawTicks();
+  checkCellular();
+  setGauge(0, "Mbps");
   setPhase("idle");
   setButton();
   renderHistory();

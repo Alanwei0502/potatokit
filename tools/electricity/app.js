@@ -201,6 +201,26 @@
   restore();
   document.addEventListener("potatokit:langchange", () => { renderStatic(); render(); });
   $("form").addEventListener("input", render);
+
+  // 點數字欄位就全選，直接打新數字取代；按 Enter 收起鍵盤
+  document.querySelectorAll('#form input[type="number"]').forEach((el) => {
+    el.addEventListener("focus", () => setTimeout(() => el.select(), 0));
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") el.blur(); });
+  });
+
+  // 結果卡片在畫面下方看不到時，底部固定顯示金額
+  const sticky = $("sticky-total");
+  const syncSticky = () => ($("sticky-amount").textContent = $("total").textContent);
+  new MutationObserver(syncSticky).observe($("total"), { childList: true, characterData: true, subtree: true });
+  syncSticky();
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      const hide = entry.isIntersecting || entry.boundingClientRect.top < 0;
+      sticky.hidden = hide;
+      sticky.inert = hide;   // 隱藏時不能被 Tab 或報讀器碰到
+    }).observe($("result"));
+  }
+  sticky.addEventListener("click", () => $("result").scrollIntoView({ behavior: "smooth", block: "start" }));
   $("form").addEventListener("change", (e) => {
     // 切換抄表週期時，日期重設為對應長度的預設期間
     if (e.target.name === "months") {

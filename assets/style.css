@@ -5,7 +5,7 @@
   --hat-deep: #e0a51c;
   --potato: #c08a50;       /* 薯皮棕 */
   --potato-deep: #8a5a2b;
-  --toolbox: #d9432f;      /* 工具箱紅 */
+  --toolbox: #d4402c;      /* 工具箱紅（白字對比 ≥ 4.5） */
   --toolbox-deep: #a8301f;
   --charcoal: #2f2c2a;     /* 貼圖背景炭灰 */
   --ink: #241c17;          /* 描邊墨色 */
@@ -63,6 +63,13 @@
 body { margin: 0; }
 a { color: var(--accent); font-weight: 600; }
 
+/* 觸控：去掉灰色點擊閃光（已有自己的按下效果） */
+a, button, label, input, select { -webkit-tap-highlight-color: transparent; }
+
+/* 鍵盤操作時一律看得到焦點框 */
+:focus-visible { outline: 3px solid var(--hat-deep); outline-offset: 3px; border-radius: 6px; }
+.site-header :focus-visible { outline-color: var(--hat); }
+
 h1, h2, h3, .brand, .amount {
   font-family: var(--font-display);
   font-weight: 900;
@@ -113,8 +120,8 @@ h1, h2, h3, .brand, .amount {
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 2.5px solid #fff;
   border-radius: 50%;
@@ -126,7 +133,7 @@ h1, h2, h3, .brand, .amount {
   cursor: pointer;
   transition: background 0.12s, color 0.12s, transform 0.12s;
 }
-.icon-btn:hover { background: var(--hat); color: var(--ink); border-color: var(--hat); }
+@media (hover: hover) { .icon-btn:hover { background: var(--hat); color: var(--ink); border-color: var(--hat); } }
 .icon-btn:active { transform: scale(0.92); }
 .icon-btn:focus-visible { outline: 3px solid var(--hat); outline-offset: 2px; }
 .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -175,7 +182,7 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
 /* 深色底上黑色描邊會消失，加一圈淡淡的光暈把角色分出來 */
 [data-theme="dark"] .hero .mascot { filter: drop-shadow(0 0 1px rgba(255, 246, 230, 0.7)) drop-shadow(5px 6px 0 rgba(0, 0, 0, 0.35)); }
 .hero h1 { font-size: 2.6rem; margin: 0; line-height: 1.1; }
-.hero h1 .kit { color: var(--hat-deep); }
+.hero h1 .kit { color: var(--hat); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
 .hero .subtitle {
   font-family: var(--font-display);
   font-weight: 800;
@@ -247,7 +254,7 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
   padding: 18px;
   transition: transform 0.12s, box-shadow 0.12s;
 }
-.tool-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--shadow-color); }
+@media (hover: hover) { .tool-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--shadow-color); } }
 .tool-card:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--shadow-color); }
 .tool-card h3 { margin: 10px 0 4px; font-size: 1.15rem; }
 .tool-card p { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
@@ -349,7 +356,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.7; cursor: po
   justify-content: center;
   text-align: center;
   line-height: 1.25;
-  min-height: 38px;
+  min-height: 44px;
   padding: 7px 16px;
   cursor: pointer;
   font-size: 0.95rem;
@@ -455,6 +462,22 @@ tr.inactive td { color: var(--muted); opacity: 0.55; }
 .btn[hidden] { display: none; }
 
 /* ---------- 頁尾 ---------- */
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2.5px solid var(--outline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: var(--pop-sm);
+}
+.site-footer a:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow-color); }
+
 .site-footer {
   text-align: center;
   color: var(--muted);
@@ -496,7 +519,63 @@ th { line-height: 1.3; vertical-align: bottom; word-break: keep-all; }
 @media (max-width: 360px) {
   .brand { font-size: 1.1rem; gap: 8px; }
   .brand img { width: 36px; height: 36px; }
-  .icon-btn { width: 34px; height: 34px; }
   .page-title h1 { font-size: 1.5rem; }
   .tool-icon { width: 42px; height: 42px; font-size: 1.25rem; }
 }
+
+/* 工具頁：頁首 logo 前加返回箭頭（加到主畫面後沒有瀏覽器的返回鍵） */
+.brand.back::before {
+  content: "";
+  width: 10px; height: 10px;
+  margin-right: -2px;
+  border-left: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(45deg);
+  flex: none;
+}
+
+/* 結果卡片捲出畫面時，底部固定顯示金額（電費等工具） */
+.sticky-total {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(calc(100% - 24px), 520px);
+  min-height: 52px;
+  padding: 8px 10px 8px 18px;
+  border: var(--stroke) solid var(--outline);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: var(--pop);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.sticky-total[hidden] { display: flex; opacity: 0; pointer-events: none; transform: translate(-50%, 20px); }
+.sticky-total .amount { font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.sticky-total .go {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--hat);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+body:has(.sticky-total) main { padding-bottom: 100px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+
+/* 頁首 logo 連結的觸控範圍至少 44px 高 */
+.site-header .brand { min-height: 44px; }
