@@ -261,6 +261,7 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
 .tool-card .tag {
   display: inline-block;
   margin-top: auto;
+  align-self: flex-end;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 0.85rem;
