@@ -141,8 +141,10 @@ h1, h2, h3, .brand, .amount {
 
 /* 翻譯套用前先隱藏內容，避免閃過另一種語言 */
 [data-i18n-pending] body { visibility: hidden; }
+/* 安裝成 App 時頁首固定在上面；其他會黏住的元素用 --sticky-top 避開它（高度由 pwa.js 量） */
 @media (display-mode: standalone) {
   .site-header { position: sticky; top: 0; z-index: 10; }
+  :root { --sticky-top: var(--header-h, 0px); }
 }
 
 main {

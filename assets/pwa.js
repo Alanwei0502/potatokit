@@ -13,6 +13,15 @@
   const standalone =
     window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
+  // 量頁首高度給 CSS 用（App 模式下頁首會固定，會黏住的預覽要排在它下面）
+  document.addEventListener("DOMContentLoaded", () => {
+    const header = document.querySelector(".site-header");
+    if (!header) return;
+    const set = () => document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
+    set();
+    if ("ResizeObserver" in window) new ResizeObserver(set).observe(header);
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
     const box = document.getElementById("install");
     if (!box || standalone) return;
