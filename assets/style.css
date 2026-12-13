@@ -306,7 +306,8 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
 }
 .hint { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
 
-input[type="number"], input[type="date"], select {
+input[type="number"], input[type="date"], input[type="text"], input[type="url"], input[type="tel"],
+input[type="email"], input[type="password"], textarea, select {
   width: 100%;
   font: inherit;
   font-size: 1.05rem;
@@ -591,3 +592,13 @@ body:has(.sticky-total) main { padding-bottom: 100px; }
   text-decoration: underline; text-underline-offset: 3px;
 }
 .link-btn[hidden] { display: none; }
+
+/* 多行文字框、勾選框 */
+textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.check input { width: 22px; height: 22px; margin: 0; accent-color: var(--hat-deep); flex: none; }
+
+/* 共用：次要按鈕、停用狀態、只給報讀器看的元素 */
+.btn-ghost { background: var(--surface); color: var(--text); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

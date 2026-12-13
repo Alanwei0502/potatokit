@@ -61,8 +61,6 @@ input[type="range"] { width: 100%; accent-color: var(--hat-deep); height: 32px; 
 .summary-text b { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
 .summary-text .saved { color: var(--accent); }
 .summary-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.btn-ghost { background: var(--surface); color: var(--text); }
-.btn:disabled { opacity: 0.55; cursor: progress; }
 
 .file-list { list-style: none; margin: 0; padding: 0; }
 .file {

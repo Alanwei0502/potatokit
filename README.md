@@ -13,6 +13,7 @@
 | 工具 | 路徑 | 說明 |
 |---|---|---|
 | ⚡ 台電電費計算 | `tools/electricity/` | 依住宅累進電價試算電費，支援兩個月抄表、電表讀數、跨夏月按天數分攤 |
+| 🔳 QR Code 產生器 | `tools/qrcode/` | 網址／文字、Wi‑Fi、電話、Email 轉 QR Code；容錯等級、方塊／圓點、顏色、中間 Logo；PNG／SVG 下載、複製、列印；自寫編碼器，離線可用 |
 | 🖼️ 圖片壓縮 | `tools/image-compress/` | 在瀏覽器內壓縮、縮小、轉檔（JPEG／WebP／AVIF／PNG），可指定檔案大小、批次下載 ZIP、前後比較，圖片不上傳 |
 | 📶 網路速度測試 | `tools/speedtest/` | 測量延遲、抖動、下載與上傳速度（連到 Cloudflare 公開測速伺服器），保留最近 20 筆紀錄 |
 
@@ -36,6 +37,13 @@ tools/
     index.html             電費計算頁
     rates.js               電價費率（電價調整時只要改這個檔）
     calc.js                計算邏輯
+    i18n.js                這個工具的繁中／英文字串
+    app.js                 畫面互動
+  qrcode/
+    index.html             QR Code 產生器頁
+    qrcode.css             版面、預覽、列印樣式
+    qr.js                  QR Code 編碼器（版本 1–40、L/M/Q/H，位元組模式 UTF-8）
+    render.js              繪製成 SVG／Canvas（方塊、圓點、Logo）
     i18n.js                這個工具的繁中／英文字串
     app.js                 畫面互動
   image-compress/
