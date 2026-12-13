@@ -490,6 +490,10 @@ tr.inactive td { color: var(--muted); opacity: 0.55; }
   padding: 24px 20px calc(40px + env(safe-area-inset-bottom));
 }
 
+.app-version { margin: 14px 0 0; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.app-version[hidden] { display: none; }
+.app-version .link-btn { font-size: inherit; }
+
 /* 表格：數字欄不換行；第一欄（級距名稱）與表頭可以換行，窄螢幕才不會左右捲動 */
 td:not(:first-child) { white-space: nowrap; }
 td:first-child { word-break: keep-all; line-height: 1.35; }

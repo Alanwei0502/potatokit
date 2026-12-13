@@ -6,9 +6,65 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register(new URL("sw.js", root), { scope: root.pathname }).catch(() => {});
+      navigator.serviceWorker.register(new URL("sw.js", root), { scope: root.pathname }).then((reg) => {
+        // App 常常只是切回前景、沒有重新載入，這時也去檢查一下有沒有新版
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") reg.update().catch(() => {});
+        });
+      }).catch(() => {});
     });
   }
+
+  // ---- 頁尾顯示版本號（問正在運作的 Service Worker，才是手機上真正在跑的版本） ----
+  function askVersion(sw) {
+    return new Promise((resolve) => {
+      if (!sw) return resolve(null);
+      const ch = new MessageChannel();
+      const timer = setTimeout(() => resolve(null), 1500);
+      ch.port1.onmessage = (e) => { clearTimeout(timer); resolve(e.data && e.data.version); };
+      try { sw.postMessage({ type: "version" }, [ch.port2]); } catch (_) { clearTimeout(timer); resolve(null); }
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const footer = document.querySelector(".site-footer");
+    if (!footer || !("serviceWorker" in navigator)) return;
+    const t = (k, v) => (window.PotatoKit ? window.PotatoKit.t(k, v) : k);
+
+    const box = document.createElement("p");
+    box.className = "app-version";
+    box.hidden = true;
+    const label = document.createElement("span");
+    const reload = document.createElement("button");
+    reload.type = "button";
+    reload.className = "link-btn";
+    reload.hidden = true;
+    reload.addEventListener("click", () => location.reload());
+    box.append(label, reload);
+    footer.appendChild(box);
+
+    let version = null, updated = false;
+    const paint = () => {
+      if (!version) return;
+      box.hidden = false;
+      label.textContent = t(updated ? "app.updated" : "app.version", { v: version });
+      reload.textContent = t("app.reload");
+      reload.hidden = !updated;
+    };
+    document.addEventListener("potatokit:langchange", paint);
+
+    const hadController = !!navigator.serviceWorker.controller;
+    askVersion(navigator.serviceWorker.controller).then((v) => { if (v) { version = v; paint(); } });
+
+    // 背景裝好新版、接手這個頁面時：顯示新版號，提醒重新整理才會套用新畫面
+    navigator.serviceWorker.addEventListener("controllerchange", async () => {
+      const v = await askVersion(navigator.serviceWorker.controller);
+      if (!v) return;
+      updated = hadController && v !== version;
+      version = v;
+      paint();
+    });
+  });
 
   const standalone =
     window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
