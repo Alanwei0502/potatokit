@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="ic.title">圖片壓縮｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: ic.desc" content="在瀏覽器裡壓縮、縮小、轉檔圖片，支援 JPEG、WebP、PNG，可指定檔案大小。圖片不會上傳。">
+  <meta name="theme-color" content="#2f2c2a">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../assets/icons/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="PotatoKit">
+  <script src="../../assets/core.js"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="image.css">
+  <script src="../../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand back" href="../../" data-i18n-attr="aria-label: nav.home" aria-label="回馬鈴薯工具箱首頁"><img src="../../assets/badge.png" alt=""><span>Potato<span class="kit">Kit</span></span></a>
+      <span class="crumb" data-i18n="tool.imagecompress.name">圖片壓縮</span>
+      <div class="header-actions" data-header-actions></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title"><span class="tool-icon">🖼️</span><h1 data-i18n="tool.imagecompress.name">圖片壓縮</h1></div>
+    <p class="lead" data-i18n="ic.lead">把照片變小、縮尺寸或轉格式。全部在你的裝置上處理，圖片不會上傳。</p>
+
+    <label class="dropzone" id="dropzone" for="file">
+      <input type="file" id="file" accept="image/*" multiple>
+      <span class="dz-icon" aria-hidden="true">📥</span>
+      <strong class="dz-title" data-i18n="ic.drop.title">選擇圖片</strong>
+      <span class="dz-hint" data-i18n="ic.drop.hint">點這裡選照片，或把圖片拖進來、直接貼上。可以一次選很多張。</span>
+    </label>
+
+    <form class="card settings" id="settings" autocomplete="off" onsubmit="return false">
+      <div class="field">
+        <span class="label" data-i18n="ic.format">輸出格式</span>
+        <div class="segmented" id="format-group">
+          <input type="radio" name="format" id="f-auto" value="auto" checked><label for="f-auto" data-i18n="ic.format.auto">自動</label>
+          <input type="radio" name="format" id="f-jpeg" value="image/jpeg"><label for="f-jpeg">JPEG</label>
+          <input type="radio" name="format" id="f-webp" value="image/webp"><label for="f-webp">WebP</label>
+          <input type="radio" name="format" id="f-avif" value="image/avif"><label for="f-avif">AVIF</label>
+          <input type="radio" name="format" id="f-png" value="image/png"><label for="f-png">PNG</label>
+        </div>
+        <div class="hint" id="format-hint"></div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-i18n="ic.mode">壓縮方式</span>
+        <div class="segmented">
+          <input type="radio" name="mode" id="mode-quality" value="quality" checked><label for="mode-quality" data-i18n="ic.mode.quality">調整畫質</label>
+          <input type="radio" name="mode" id="mode-size" value="size"><label for="mode-size" data-i18n="ic.mode.size">指定檔案大小</label>
+        </div>
+      </div>
+
+      <div class="field" id="quality-group">
+        <label for="quality"><span data-i18n="ic.quality">畫質</span> <b id="quality-val">80%</b></label>
+        <input type="range" id="quality" min="10" max="100" step="5" value="80">
+        <div class="range-ends"><span data-i18n="ic.quality.small">檔案小</span><span data-i18n="ic.quality.sharp">畫質好</span></div>
+      </div>
+
+      <div class="field hidden" id="size-group">
+        <label for="target" data-i18n="ic.target">每張最多（KB）</label>
+        <input type="number" id="target" min="10" step="10" inputmode="numeric" enterkeyhint="done" value="500">
+        <div class="chips" id="target-chips">
+          <button type="button" class="chip" data-kb="200">200 KB</button>
+          <button type="button" class="chip" data-kb="500">500 KB</button>
+          <button type="button" class="chip" data-kb="1000">1 MB</button>
+          <button type="button" class="chip" data-kb="2000">2 MB</button>
+        </div>
+        <div class="hint" data-i18n="ic.target.hint">會自動找出不超過這個大小的最高畫質；還是太大就再縮小尺寸。</div>
+      </div>
+
+      <div class="field">
+        <label for="max-edge" data-i18n="ic.resize">縮小尺寸（最長邊）</label>
+        <select id="max-edge">
+          <option value="0" data-i18n="ic.resize.none">不縮小</option>
+          <option value="3840">3840 px（4K）</option>
+          <option value="2560">2560 px</option>
+          <option value="1920">1920 px（Full HD）</option>
+          <option value="1280">1280 px</option>
+          <option value="1024">1024 px</option>
+          <option value="800">800 px</option>
+        </select>
+        <div class="hint" data-i18n="ic.resize.hint">尺寸減半，檔案通常只剩約四分之一。傳 LINE、貼網頁用 1920 px 就很清楚。</div>
+      </div>
+    </form>
+
+    <section class="card results hidden" id="results" aria-live="polite">
+      <div class="summary">
+        <div class="summary-text" id="summary"></div>
+        <div class="summary-actions">
+          <button type="button" class="btn" id="download-all" data-i18n="ic.downloadAll">全部下載</button>
+          <button type="button" class="btn btn-ghost" id="share-all" data-i18n="ic.share" hidden>分享／存到相簿</button>
+          <button type="button" class="link-btn" id="clear" data-i18n="ic.clear">清除全部</button>
+        </div>
+      </div>
+      <ul class="file-list" id="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="ic.about">壓縮是怎麼做的</h2>
+      <ul class="about-list">
+        <li data-i18n="ic.about.1">瀏覽器先把圖片解碼成像素，再用你選的格式和畫質重新編碼。JPEG、WebP、AVIF 是「有損」壓縮：丟掉人眼不容易察覺的細節換取小檔案，畫質 70–85% 通常看不出差別。</li>
+        <li data-i18n="ic.about.2">PNG 是無損格式，畫質不能調，只能靠縮小尺寸變小；照片存成 PNG 反而會變大。</li>
+        <li data-i18n="ic.about.3">「自動」會把照片存成 JPEG（每個 App 都能開）；有透明背景的圖存成 WebP，保留透明。</li>
+        <li data-i18n="ic.about.4">重新編碼會移除 EXIF 資訊，包含拍攝地點（GPS）、相機型號、拍攝時間，分享照片比較安心。照片方向會先自動轉正。</li>
+        <li data-i18n="ic.about.5">如果壓完反而比原檔大，會直接保留原檔。</li>
+      </ul>
+    </section>
+  </main>
+
+  <dialog class="compare" id="compare">
+    <div class="compare-head">
+      <b id="compare-title"></b>
+      <button type="button" class="icon-close" id="compare-close" data-i18n-attr="aria-label: ic.close" aria-label="關閉">×</button>
+    </div>
+    <div class="compare-stage" id="compare-stage">
+      <img id="cmp-before" alt="">
+      <img id="cmp-after" alt="">
+      <span class="cmp-divider" aria-hidden="true"></span>
+      <span class="cmp-label cmp-left" id="cmp-label-before"></span>
+      <span class="cmp-label cmp-right" id="cmp-label-after"></span>
+      <input type="range" id="cmp-range" min="0" max="100" value="50" data-i18n-attr="aria-label: ic.compare.slider" aria-label="左右拖曳比較原圖與壓縮後">
+    </div>
+    <p class="hint compare-hint" data-i18n="ic.compare.hint">左邊是原圖、右邊是壓縮後，左右拖曳比較。可以雙指放大看細節。</p>
+  </dialog>
+
+  <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
+
+  <script src="compress.js"></script>
+  <script src="zip.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -13,6 +13,7 @@
 | 工具 | 路徑 | 說明 |
 |---|---|---|
 | ⚡ 台電電費計算 | `tools/electricity/` | 依住宅累進電價試算電費，支援兩個月抄表、電表讀數、跨夏月按天數分攤 |
+| 🖼️ 圖片壓縮 | `tools/image-compress/` | 在瀏覽器內壓縮、縮小、轉檔（JPEG／WebP／AVIF／PNG），可指定檔案大小、批次下載 ZIP、前後比較，圖片不上傳 |
 | 📶 網路速度測試 | `tools/speedtest/` | 測量延遲、抖動、下載與上傳速度（連到 Cloudflare 公開測速伺服器），保留最近 20 筆紀錄 |
 
 ## 目錄結構
@@ -35,6 +36,13 @@ tools/
     index.html             電費計算頁
     rates.js               電價費率（電價調整時只要改這個檔）
     calc.js                計算邏輯
+    i18n.js                這個工具的繁中／英文字串
+    app.js                 畫面互動
+  image-compress/
+    index.html             圖片壓縮頁
+    image.css              拖放區、清單、前後比較樣式
+    compress.js            壓縮引擎（解碼、縮放、編碼、指定大小）
+    zip.js                 批次下載用的極簡 ZIP 打包
     i18n.js                這個工具的繁中／英文字串
     app.js                 畫面互動
   speedtest/

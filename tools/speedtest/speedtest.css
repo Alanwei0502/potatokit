@@ -82,21 +82,14 @@
 .server-info:empty, #error:empty, .cell-warn[hidden] { display: none; }
 .cell-warn { color: var(--accent); font-weight: 700; margin: 12px 0 0; }
 
-.verdict-list, .about-list { margin: 0; padding-left: 0; list-style: none; }
+.verdict-list { margin: 0; padding-left: 0; list-style: none; }
 .verdict-list li { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 2px solid var(--line); }
 .verdict-list li:last-child { border-bottom: 0; }
 .verdict-list .mark { flex: none; width: 1.4em; text-align: center; }
 .verdict-list li.no { color: var(--muted); }
-.about-list li { position: relative; padding-left: 1.1em; margin-bottom: 6px; font-size: 0.92rem; }
-.about-list li::before { content: "•"; position: absolute; left: 0; color: var(--hat-deep); font-weight: 900; }
 
 .history-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.link-btn {
-  font: inherit; font-size: 0.85rem; font-weight: 700;
-  color: var(--accent); background: none; border: 0; padding: 4px 0; cursor: pointer;
-  text-decoration: underline; text-underline-offset: 3px;
-}
-.link-btn[hidden], .history-table:has(tbody:empty) { display: none; }
+.history-table:has(tbody:empty) { display: none; }
 .history-table td:first-child { color: var(--muted); }
 #history-empty[hidden] { display: none; }
 
