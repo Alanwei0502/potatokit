@@ -1,6 +1,6 @@
 // PotatoKit Service Worker：預先快取所有檔案，離線也能開。
 // 每次修改網站內容後，把 VERSION 加 1，手機上的 App 才會抓到新版。
-const VERSION = "v22";
+const VERSION = "v23";
 const CACHE = `potatokit-${VERSION}`;
 
 // 路徑相對於 sw.js 所在位置（網站根目錄），在 GitHub Pages 子路徑下也能用
@@ -12,8 +12,8 @@ const PRECACHE = [
   "assets/pwa.js",
   "assets/home.js",
   "assets/core.js",
-  "assets/potatokit.png",
-  "assets/badge.png",
+  "assets/potatokit.avif",
+  "assets/badge.avif",
   "assets/icons/favicon-64.png",
   "assets/icons/icon-192.png",
   "assets/icons/icon-512.png",
@@ -55,7 +55,10 @@ const PRECACHE = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
+    // cache: "reload"：略過瀏覽器的 HTTP 快取（GitHub Pages 會暫存 10 分鐘），確保存進新版快取的是新檔案
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
   );
 });
 

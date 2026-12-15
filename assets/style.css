@@ -235,6 +235,10 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
   .bubble::after { left: 50%; top: -9px; transform: translateX(-50%); border: 6px solid transparent; border-bottom: 10px solid var(--surface); border-top: 0; }
 }
 
+/* <picture> 只用來選圖檔格式（AVIF／PNG），不參與排版 */
+picture { display: contents; }
+picture > source { display: none; }   /* 否則在 grid／flex 裡會多佔一格 */
+
 /* ---------- 工具卡片 ---------- */
 .tool-grid {
   display: grid;

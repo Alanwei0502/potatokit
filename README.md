@@ -28,9 +28,10 @@ assets/
   style.css                共用樣式與品牌色（貼紙卡通風格，自動支援深色模式）
   core.js                  深淺色主題、多語系（繁中／英文）、頁首切換按鈕
   pwa.js                   註冊 Service Worker、安裝按鈕
-  potatokit-original.png   logo 去背原檔
-  potatokit.png            首頁主視覺
-  badge.png                頁首圓形頭像
+  home.js                  首頁：卡片展開／收合、長按拖曳排序、分享給朋友
+  potatokit.avif / .png    首頁主視覺（AVIF 給新瀏覽器，PNG 給舊瀏覽器）
+  badge.avif / .png        頁首圓形頭像
+  og.jpg                   分享到 LINE／Facebook 時的預覽圖（1200×630）
   icons/                   favicon 與 App 圖示
 scripts/                   去背與產生圖示的 Swift 腳本（macOS）
 tools/

@@ -28,9 +28,10 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `assets/potatokit-original.png` | 去背原檔，所有圖示都由它產生 |
-| `assets/potatokit.png` | 網頁主視覺（約 360px 寬，2 倍解析度） |
-| `assets/badge.png` | 圓形頭像，米色底：頁首 logo |
+| 去背原檔（593×851） | 所有圖示都由它產生。不放在網站上，需要時從 Git 紀錄取出：`git show 132eb3c:assets/potatokit-original.png > logo-original.png` |
+| `assets/potatokit.avif`、`.png` | 網頁主視覺（約 360px 寬，2 倍解析度）。AVIF 約 22KB 給新瀏覽器，PNG 給舊瀏覽器 |
+| `assets/badge.avif`、`.png` | 圓形頭像，米色底：頁首 logo |
+| `assets/og.jpg` | 社群分享預覽圖（1200×630），由 `scripts/make-og.swift` 產生 |
 | `assets/icons/favicon-64.png` | 瀏覽器分頁圖示 |
 | `assets/icons/icon-*.png`、`apple-touch-icon.png` | 手機 App 圖示（米色底、頭部特寫） |
 | `assets/icons/icon-maskable-512.png` | Android 自適應圖示（頭部縮小留安全區） |
@@ -45,6 +46,7 @@
 ```bash
 swift scripts/trim.swift 去背.png /tmp/out/logo-full.png            # 裁掉透明空白
 swift scripts/make-icons.swift /tmp/out/logo-full.png /tmp/out 240 fdf3dc   # 頭部中心 x、圖示底色
+swift scripts/make-og.swift logo-original.png assets/og.jpg                # 分享預覽圖
 ```
 
 ## 色彩
