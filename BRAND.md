@@ -47,6 +47,9 @@
 swift scripts/trim.swift 去背.png /tmp/out/logo-full.png            # 裁掉透明空白
 swift scripts/make-icons.swift /tmp/out/logo-full.png /tmp/out 240 fdf3dc   # 頭部中心 x、圖示底色
 swift scripts/make-og.swift logo-original.png assets/og.jpg                # 分享預覽圖
+for f in icon-512 icon-maskable-512 icon-192 apple-touch-icon; do               # 壓成 256 色（約少 2/3）
+  swift scripts/quantize.swift /tmp/out/$f.png assets/icons/$f.png
+done
 ```
 
 ## 色彩
