@@ -643,3 +643,55 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
 .btn-ghost { background: var(--surface); color: var(--text); }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- 首頁：小工具標題列＋排序 ---------- */
+.tool-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 14px; }
+.tool-bar h2 { margin: 0; }
+.sort-tabs label { padding: 7px 14px; }
+.sort-hint { margin: -4px 0 14px; }
+.sort-hint[hidden] { display: none; }
+.tool-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tool-uses { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.tool-foot .tag { margin-left: auto; }
+
+/* ---------- 首頁：分享給朋友 ---------- */
+.share-btn { margin-top: 16px; }
+@media (max-width: 560px) { .share-btn { margin-top: 14px; } }
+.share-dialog {
+  width: min(calc(100% - 32px), 400px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: var(--stroke) solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--pop);
+  overflow: auto;
+}
+.share-dialog::backdrop { background: rgba(20, 15, 12, 0.6); }
+.share-inner { position: relative; padding: 22px 20px 20px; text-align: center; }
+.share-inner h2 { margin: 0 34px 6px; font-size: 1.15rem; text-wrap: balance; }
+.share-lead { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+.icon-close {
+  position: absolute; top: 8px; right: 8px;
+  width: 44px; height: 44px;
+  border: 0; border-radius: 12px; background: none;
+  color: var(--muted); font: 700 1.6rem/1 var(--font-display); cursor: pointer;
+}
+@media (hover: hover) { .icon-close:hover { color: var(--text); } }
+.share-qr {
+  width: min(220px, 70vw);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  padding: 6px;
+  border: 2.5px solid var(--outline);
+  border-radius: 14px;
+  background: #fff;
+}
+.share-qr svg { display: block; width: 100%; height: 100%; }
+.share-url { margin: 12px 0 16px; font-size: 0.85rem; color: var(--muted); word-break: break-all; }
+.share-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.share-actions .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding-left: 10px; padding-right: 10px; }
+.share-actions .btn[hidden] { display: none; }
+.share-actions #share-native, .share-actions #share-copy { grid-column: 1 / -1; }
+.share-line { background: #06c755; border-color: var(--ink); color: var(--ink); }  /* LINE 綠配深色字，對比才夠 */

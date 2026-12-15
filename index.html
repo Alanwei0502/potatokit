@@ -34,6 +34,7 @@
         <h1>Potato<span class="kit">Kit</span></h1>
         <p class="subtitle" data-i18n="brand.subtitle">馬鈴薯工具箱</p>
         <p data-i18n="home.intro">這顆馬鈴薯每天提著工具箱上工，看起來很累，但交代的事都會做好。所有處理都在你的裝置上完成，不上傳資料，離線也能用。</p>
+        <button type="button" class="btn btn-ghost share-btn" id="share-open" data-i18n="share.open">📣 分享給朋友</button>
       </div>
     </section>
 
@@ -45,6 +46,15 @@
       <button type="button" class="btn" data-i18n="install.btn">安裝 App</button>
     </div>
 
+    <div class="tool-bar">
+      <h2 data-i18n="home.tools">小工具</h2>
+      <div class="segmented sort-tabs" role="radiogroup" data-i18n-attr="aria-label: sort.label" aria-label="排序方式">
+        <input type="radio" name="sort" id="sort-freq" value="freq" checked><label for="sort-freq" data-i18n="sort.freq">常用</label>
+        <input type="radio" name="sort" id="sort-recent" value="recent"><label for="sort-recent" data-i18n="sort.recent">最近</label>
+        <input type="radio" name="sort" id="sort-default" value="default"><label for="sort-default" data-i18n="sort.default">預設</label>
+      </div>
+    </div>
+    <p class="hint sort-hint" id="sort-hint" hidden></p>
     <div class="tool-grid" id="tool-grid">
       <div class="tool-card" data-tool="electricity">
         <h3><button type="button" class="tool-head" aria-expanded="false" aria-controls="more-electricity">
@@ -125,6 +135,22 @@
       </div>
     </div>
   </main>
+
+  <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-title">
+    <div class="share-inner">
+      <button type="button" class="icon-close" id="share-close" data-i18n-attr="aria-label: share.close" aria-label="關閉">×</button>
+      <h2 id="share-title" data-i18n="share.title">把 PotatoKit 分享給朋友</h2>
+      <p class="share-lead" data-i18n="share.lead">朋友用手機相機掃這個 QR Code，或把連結傳給他。</p>
+      <div class="share-qr" id="share-qr" aria-hidden="true"></div>
+      <p class="share-url" id="share-url"></p>
+      <div class="share-actions">
+        <button type="button" class="btn" id="share-native" data-i18n="share.native" hidden>分享…</button>
+        <a class="btn share-line" id="share-line" target="_blank" rel="noopener" data-i18n="share.line">LINE</a>
+        <a class="btn btn-ghost" id="share-fb" target="_blank" rel="noopener">Facebook</a>
+        <button type="button" class="btn btn-ghost" id="share-copy" data-i18n="share.copy">複製連結</button>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="site-footer"><span data-i18n="footer.home">PotatoKit 馬鈴薯工具箱 · 結果僅供參考</span></footer>
 </body>
