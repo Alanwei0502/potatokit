@@ -93,7 +93,6 @@
       if (isDefault(ids)) localStorage.removeItem(ORDER_KEY);
       else localStorage.setItem(ORDER_KEY, JSON.stringify(ids.filter((id) => id !== "more")));
     } catch (_) {}
-    $("order-reset").hidden = isDefault(ids);
   }
 
   // FLIP：先記下位置 → 改 DOM 順序 → 從舊位置滑到新位置
@@ -112,15 +111,8 @@
   function applyOrder(ids, animate) {
     const run = () => ids.forEach((id) => grid.appendChild(byId[id]));
     animate ? flip(run) : run();
-    $("order-reset").hidden = isDefault(ids);
   }
   applyOrder(loadOrder(), false);
-
-  $("order-reset").addEventListener("click", () => {
-    applyOrder(defaultOrder, true);
-    saveOrder();
-    $("sort-live").textContent = t("sort.reset");
-  });
 
   // ---- 長按拖曳 ----
   const LONG_PRESS = 380, SLOP = 8;

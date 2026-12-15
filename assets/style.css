@@ -659,7 +659,7 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- 首頁：小工具標題列＋拖曳排序 ---------- */
-.tool-bar { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 14px; }
+.tool-bar { margin: 0 0 14px; }
 .tool-bar h2 { margin: 0; }
 .tool-bar .hint { margin: 2px 0 0; }
 .tool-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
