@@ -39,6 +39,12 @@
       "short_name": "QR Code",
       "url": "tools/qrcode/",
       "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "分帳計算機",
+      "short_name": "分帳",
+      "url": "tools/split/",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

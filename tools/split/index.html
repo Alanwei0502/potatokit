@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="split.title">分帳計算機｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: split.desc" content="聚餐、出遊、合買的分帳計算：平均分或各付各的、加服務費，算出誰該付誰多少，結果可以直接貼到 LINE。">
+  <meta name="theme-color" content="#2f2c2a">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../assets/icons/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="PotatoKit">
+  <script src="../../assets/core.js"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="split.css">
+  <script src="../../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand back" href="../../" data-i18n-attr="aria-label: nav.home" aria-label="回馬鈴薯工具箱首頁"><img src="../../assets/badge.png" alt=""><span>Potato<span class="kit">Kit</span></span></a>
+      <span class="crumb" data-i18n="tool.split.name">分帳計算機</span>
+      <div class="header-actions" data-header-actions></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title"><span class="tool-icon">🧾</span><h1 data-i18n="tool.split.name">分帳計算機</h1></div>
+    <p class="lead" data-i18n="split.lead">聚餐、出遊、合買都能用。算出每個人該付多少、誰要轉給誰，結果可以直接貼到群組。</p>
+
+    <div class="segmented mode-tabs" role="radiogroup" data-i18n-attr="aria-label: split.mode" aria-label="分帳方式">
+      <input type="radio" name="mode" id="mode-simple" value="simple" checked><label for="mode-simple" data-i18n="split.mode.simple">一張帳單平分</label>
+      <input type="radio" name="mode" id="mode-multi" value="multi"><label for="mode-multi" data-i18n="split.mode.multi">多筆花費結算</label>
+    </div>
+
+    <!-- 模式一：一張帳單平分 -->
+    <section id="panel-simple">
+      <form class="card" id="simple-form" autocomplete="off" onsubmit="return false">
+        <div class="row">
+          <div class="field">
+            <label for="s-total" data-i18n="split.s.total">帳單總額</label>
+            <div class="money"><input type="text" id="s-total" inputmode="decimal" enterkeyhint="done" placeholder="0"><span class="money-unit" data-i18n="split.unit">元</span></div>
+          </div>
+          <div class="field">
+            <label for="s-people" data-i18n="split.s.people">幾個人分</label>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: split.minus" aria-label="少一人">−</button>
+              <input type="text" id="s-people" inputmode="numeric" enterkeyhint="done" value="2">
+              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: split.plus" aria-label="多一人">＋</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" data-i18n="split.svc">服務費</span>
+          <div class="segmented">
+            <input type="radio" name="s-svc" id="s-svc-0" value="0" checked><label for="s-svc-0" data-i18n="split.svc.none">不加</label>
+            <input type="radio" name="s-svc" id="s-svc-5" value="5"><label for="s-svc-5">5%</label>
+            <input type="radio" name="s-svc" id="s-svc-10" value="10"><label for="s-svc-10">10%</label>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" data-i18n="split.round">每人金額的尾數</span>
+          <div class="segmented">
+            <input type="radio" name="s-round" id="s-round-1" value="100" checked><label for="s-round-1" data-i18n="split.round.1">進位到 1 元</label>
+            <input type="radio" name="s-round" id="s-round-10" value="1000"><label for="s-round-10" data-i18n="split.round.10">進位到 10 元</label>
+            <input type="radio" name="s-round" id="s-round-x" value="1"><label for="s-round-x" data-i18n="split.round.exact">算到小數</label>
+          </div>
+          <div class="hint" data-i18n="split.round.hint">進位才不會收不夠，多收的零頭可以當下次的基金。</div>
+        </div>
+      </form>
+
+      <section class="card result-card" id="s-result" aria-live="polite">
+        <div class="result-total">
+          <span data-i18n="split.s.each">每人付</span>
+          <b class="amount" id="s-each">—</b>
+          <span class="unit" data-i18n="split.unit">元</span>
+        </div>
+        <p class="s-detail" id="s-detail"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="s-copy" data-i18n="split.copy" disabled>複製結果</button>
+          <button type="button" class="btn btn-ghost" id="s-share" data-i18n="split.share" hidden disabled>分享</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- 模式二：多筆花費結算 -->
+    <section id="panel-multi" hidden>
+      <section class="card">
+        <h2 data-i18n="split.members">一起分的人</h2>
+        <ul class="members" id="members"></ul>
+        <p class="note" id="member-warn" role="alert"></p>
+        <button type="button" class="btn btn-ghost add-btn" id="add-member" data-i18n="split.member.add">＋ 加一個人</button>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="split.expenses">花費</h2>
+        <p class="hint first-hint" data-i18n="split.expenses.hint">每一筆記下多少錢、誰先付的、要給誰分。</p>
+        <div id="expenses"></div>
+        <button type="button" class="btn add-btn" id="add-expense" data-i18n="split.expense.add">＋ 新增一筆花費</button>
+      </section>
+
+      <section class="card result-card" id="m-result" aria-live="polite">
+        <h2 data-i18n="split.settle">結算</h2>
+        <div class="field round-field">
+          <span class="label" data-i18n="split.m.round">結算金額</span>
+          <div class="segmented">
+            <input type="radio" name="m-round" id="m-round-int" value="100" checked><label for="m-round-int" data-i18n="split.m.round.int">四捨五入到元</label>
+            <input type="radio" name="m-round" id="m-round-x" value="1"><label for="m-round-x" data-i18n="split.round.exact">算到小數</label>
+          </div>
+        </div>
+        <p class="m-empty" id="m-empty" data-i18n="split.m.empty">新增花費後，這裡會算出誰該轉給誰。</p>
+        <div id="m-out" hidden>
+          <p class="m-total" id="m-total"></p>
+          <ol class="transfers" id="transfers"></ol>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th data-i18n="split.t.who">誰</th><th data-i18n="split.t.paid">先付了</th><th data-i18n="split.t.share">應分攤</th><th data-i18n="split.t.net">差額</th></tr></thead>
+              <tbody id="balances"></tbody>
+            </table>
+          </div>
+          <p class="note" id="m-note"></p>
+        </div>
+        <p class="note" id="m-warn" role="alert"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="m-copy" data-i18n="split.copy" disabled>複製結果</button>
+          <button type="button" class="btn btn-ghost" id="m-share" data-i18n="split.share" hidden disabled>分享</button>
+          <button type="button" class="link-btn" id="m-reset" data-i18n="split.reset">全部清除</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="card about">
+      <h2 data-i18n="split.about">小提醒</h2>
+      <ul class="about-list">
+        <li data-i18n="split.about.1">「多筆花費結算」會用最少的轉帳次數結清：不用每筆各自算，最後照清單轉就好。</li>
+        <li data-i18n="split.about.2">「各付各的」適合每人點的不一樣：輸入每個人自己的金額，服務費會照比例分。</li>
+        <li data-i18n="split.about.3">資料只存在這支手機的瀏覽器裡，不會上傳；下次打開還在，用完可以按「全部清除」。</li>
+      </ul>
+    </section>
+  </main>
+
+  <button type="button" class="sticky-total" id="sticky-total" hidden>
+    <span id="sticky-label" data-i18n="split.sticky">每人付</span>
+    <b class="amount" id="sticky-amount">—</b>
+    <span class="go" data-i18n="split.sticky.go">看結果 ↓</span>
+  </button>
+
+  <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
+
+  <template id="tpl-member">
+    <li class="member">
+      <input type="text" class="member-name" enterkeyhint="done" maxlength="20">
+      <button type="button" class="icon-x member-del">×</button>
+    </li>
+  </template>
+
+  <template id="tpl-expense">
+    <div class="expense">
+      <div class="expense-head">
+        <input type="text" class="exp-title" enterkeyhint="done" maxlength="30">
+        <button type="button" class="icon-x exp-del">×</button>
+      </div>
+      <div class="segmented exp-method">
+        <input type="radio" value="equal" checked><label data-i18n="split.method.equal">平均分</label>
+        <input type="radio" value="items"><label data-i18n="split.method.items">各付各的</label>
+      </div>
+      <div class="row">
+        <div class="field exp-amount-field">
+          <label class="exp-amount-label" data-i18n="split.amount">金額</label>
+          <div class="money"><input type="text" class="exp-amount" inputmode="decimal" enterkeyhint="done" placeholder="0"><span class="money-unit" data-i18n="split.unit">元</span></div>
+        </div>
+        <div class="field">
+          <label class="exp-payer-label" data-i18n="split.payer">誰先付的</label>
+          <select class="exp-payer"></select>
+        </div>
+      </div>
+      <div class="exp-equal">
+        <div class="label-row">
+          <span class="label" data-i18n="split.who">誰要分</span>
+          <button type="button" class="link-btn exp-all" data-i18n="split.who.all">全選</button>
+        </div>
+        <div class="chips exp-chips"></div>
+      </div>
+      <div class="exp-items" hidden>
+        <span class="label" data-i18n="split.items">每個人自己的金額</span>
+        <div class="item-rows"></div>
+        <div class="field svc-field">
+          <span class="label" data-i18n="split.svc">服務費</span>
+          <div class="segmented exp-svc">
+            <input type="radio" value="0" checked><label data-i18n="split.svc.none">不加</label>
+            <input type="radio" value="5"><label>5%</label>
+            <input type="radio" value="10"><label>10%</label>
+          </div>
+        </div>
+        <p class="hint exp-sum"></p>
+      </div>
+      <p class="note exp-warn" role="alert"></p>
+    </div>
+  </template>
+
+  <script src="split.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+/* 分帳計算機（沿用 PotatoKit 貼紙風格） */
+
+.mode-tabs { display: grid; width: 100%; margin-bottom: 18px; }
+#panel-simple[hidden], #panel-multi[hidden] { display: none; }
+
+/* 金額欄：右邊帶單位 */
+.money { position: relative; }
+.money input { padding-right: 44px; font-variant-numeric: tabular-nums; }
+.money-unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+
+/* 人數加減 */
+.stepper { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; }
+.stepper input { text-align: center; font-variant-numeric: tabular-nums; }
+.step-btn {
+  min-height: 44px;
+  border: 2.5px solid var(--outline);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: 900 1.3rem var(--font-display);
+  cursor: pointer;
+  box-shadow: var(--pop-sm);
+}
+.step-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+.step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* 結果 */
+.s-detail { margin: 6px 0 0; color: var(--muted); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.s-detail:empty { display: none; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
+.actions .link-btn { margin-left: auto; }
+
+/* 成員 */
+.members { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.member { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
+.icon-x {
+  width: 44px;
+  height: 44px;
+  border: 2.5px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: 700 1.5rem/1 var(--font-display);
+  cursor: pointer;
+}
+@media (hover: hover) { .icon-x:hover { color: var(--text); border-color: var(--line); } }
+.icon-x:disabled { opacity: 0.3; cursor: not-allowed; }
+.add-btn { width: 100%; }
+
+/* 每一筆花費 */
+.first-hint { margin: -4px 0 14px; }
+.expense {
+  border: 2.5px solid var(--outline);
+  border-radius: 16px;
+  padding: 12px 14px 4px;
+  margin-bottom: 14px;
+  background: var(--bg);
+}
+.expense-head { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; margin-bottom: 12px; }
+.expense-head .exp-title { font-family: var(--font-display); font-weight: 800; }
+.exp-method { display: grid; width: 100%; margin-bottom: 14px; }
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.label-row .label { margin-bottom: 0; }
+
+/* 誰要分：可以點選的名字小圓章 */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2.5px solid var(--outline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+.chip span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; }
+.chip input:checked + span { background: var(--hat); color: var(--ink); border-color: var(--ink); }
+.chip input:checked + span::before { background: currentColor; }
+.chip input:focus-visible + span { box-shadow: 0 0 0 3px var(--toolbox); }
+
+/* 各付各的：每人一列 */
+.item-rows { display: grid; gap: 8px; margin: 6px 0 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.item-row { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.item-row .who { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.svc-field { margin-bottom: 8px; }
+.exp-sum { margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+.exp-sum:empty, .exp-warn:empty { display: none; }
+.exp-warn { margin: -4px 0 12px; }
+
+/* 結算 */
+.round-field { margin-bottom: 14px; }
+.m-empty { color: var(--muted); margin: 0; }
+.m-total { margin: 0 0 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.transfers { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.transfers li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 10px 14px;
+  border: 2.5px solid var(--outline);
+  border-radius: 14px;
+  background: var(--surface);
+  font-weight: 700;
+}
+.transfers .arrow { color: var(--muted); }
+.transfers .amt { margin-left: auto; font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.transfers .settled { color: var(--muted); font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+td.pos { color: #22662a; font-weight: 700; }
+td.neg { color: var(--toolbox-deep); font-weight: 700; }
+[data-theme="dark"] td.pos { color: #8fd694; }
+[data-theme="dark"] td.neg { color: var(--accent); }
+#m-note:empty, #m-warn:empty { display: none; }
+#m-out[hidden] { display: none; }
+
+.about { margin-top: 6px; }
+.money-unit:empty, .result-total .unit:empty { display: none; }
+.money:has(.money-unit:empty) input { padding-right: 12px; }
+#member-warn { margin: -4px 0 12px; }
+#member-warn:empty { display: none; }
+.row.single { grid-template-columns: minmax(0, 1fr); }
+.label-row .link-btn { min-width: 44px; padding: 0 8px; }
