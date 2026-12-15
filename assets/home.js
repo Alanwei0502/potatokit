@@ -8,8 +8,10 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   // =====================================================================
-  // 卡片展開／收合：點卡片任何地方都是切換，只有「開工」會進入工具
+  // 卡片展開／收合（只有手機）：點卡片任何地方都是切換，只有「開工」會進入工具。
+  // 平板以上（760px 起）空間夠，卡片固定展開、不能收合。
   // =====================================================================
+  const wide = window.matchMedia("(min-width: 760px)");
   const OPEN_KEY = "potatokit.home.open";   // 這次開著的卡片（從工具按返回時維持原樣）
   let opened = [];
   try { opened = JSON.parse(sessionStorage.getItem(OPEN_KEY)) || []; } catch (_) {}
@@ -19,9 +21,26 @@
     card.querySelector(".tool-head").setAttribute("aria-expanded", String(open));
     card.querySelector(".tool-more").inert = !open;   // 收起來時裡面的按鈕不能被 Tab 到
   }
+  // 依螢幕寬度切換：寬螢幕全部展開，標題不再是可以按的開關；窄螢幕回到使用者自己開的狀態
+  function syncLayout() {
+    cards.forEach((card) => {
+      const head = card.querySelector(".tool-head");
+      if (wide.matches) {
+        card.classList.add("open");
+        card.querySelector(".tool-more").inert = false;
+        head.removeAttribute("aria-expanded");
+        head.removeAttribute("aria-controls");
+        head.tabIndex = -1;
+      } else {
+        head.setAttribute("aria-controls", card.querySelector(".tool-more").id);
+        head.removeAttribute("tabindex");
+        setOpen(card, opened.includes(card.dataset.tool));
+      }
+    });
+  }
   function rememberOpen() {
-    const ids = [...grid.querySelectorAll(".tool-card.open")].map((c) => c.dataset.tool);
-    try { sessionStorage.setItem(OPEN_KEY, JSON.stringify(ids)); } catch (_) {}
+    opened = [...grid.querySelectorAll(".tool-card.open")].map((c) => c.dataset.tool);
+    try { sessionStorage.setItem(OPEN_KEY, JSON.stringify(opened)); } catch (_) {}
   }
 
   const cards = [...grid.querySelectorAll(".tool-card")];
@@ -31,10 +50,9 @@
     const go = card.querySelector(".tag");
     if (name && go) {
       name.id = `name-${card.dataset.tool}`;
-      go.setAttribute("aria-describedby", name.id);   // 「開工」的報讀名稱帶上工具名
+      go.setAttribute("aria-describedby", card.dataset.tool === "more" ? name.id : `${name.id} sort-kbd`);   // 「開工」的報讀名稱帶上工具名
     }
     if (card.dataset.tool !== "more") card.querySelector(".tool-head").setAttribute("aria-describedby", "sort-kbd");
-    setOpen(card, opened.includes(card.dataset.tool));
   });
 
   let justDragged = false;
@@ -44,12 +62,14 @@
   }, true);
 
   grid.addEventListener("click", (e) => {
-    if (e.target.closest("a")) return;            // 開工：照常進入工具
+    if (e.target.closest("a") || wide.matches) return;   // 開工：照常進入工具；寬螢幕不收合
     const card = e.target.closest(".tool-card");
     if (!card) return;
     setOpen(card, !card.classList.contains("open"));
     rememberOpen();
   });
+  syncLayout();
+  wide.addEventListener("change", syncLayout);
 
   // =====================================================================
   // 排序：長按卡片拖曳（觸控、滑鼠），或 Alt＋上下鍵（鍵盤）。順序存在這台裝置。
@@ -223,7 +243,8 @@
     order.splice(j, 0, card.dataset.tool);
     applyOrder([...order, "more"], true);
     saveOrder();
-    card.querySelector(".tool-head").focus();
+    const keep = e.target.closest(".tag, .tool-head");
+    (keep && keep.isConnected ? keep : card.querySelector(wide.matches ? ".tag" : ".tool-head")).focus();
     $("sort-live").textContent = t("sort.moved", { name: card.querySelector(".tool-name").textContent, n: j + 1 });
   });
 

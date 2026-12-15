@@ -316,6 +316,19 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
 }
 @media (hover: hover) { .tool-card.placeholder:hover { transform: none; box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .tool-more, .chev { transition: none; } }
+/* 平板以上：空間夠，卡片固定展開（不能收合）、同一列等高、「開工」貼齊卡片底部 */
+@media (min-width: 760px) {
+  .tool-grid { align-items: stretch; }
+  .tool-card { display: flex; flex-direction: column; cursor: default; }
+  .tool-head { cursor: default; padding-bottom: 8px; min-height: 72px; }
+  .chev { display: none; }
+  .tool-card .tool-more { flex: 1; grid-template-rows: 1fr; transition: none; }
+  .tool-more-body { height: 100%; }
+  .tool-more p { flex: 1; }
+}
+@media (min-width: 760px) and (hover: hover) {
+  .tool-card:hover { transform: none; box-shadow: var(--pop); }   /* 卡片本身不能按，就不要浮起來 */
+}
 
 .tool-icon {
   display: inline-grid;
