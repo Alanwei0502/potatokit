@@ -241,6 +241,7 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 18px 22px;
   align-items: start;            /* 展開一張時，同一列的其他卡片不會被撐高 */
+  position: relative;            /* 拖曳排序用 offsetLeft/Top 算排版位置 */
 }
 /* 工具卡片：收合只看圖示＋名稱；點卡片任何地方展開說明，按「開工」才進入工具 */
 .tool-card {
@@ -644,15 +645,22 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- 首頁：小工具標題列＋排序 ---------- */
-.tool-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 14px; }
+/* ---------- 首頁：小工具標題列＋拖曳排序 ---------- */
+.tool-bar { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 14px; }
 .tool-bar h2 { margin: 0; }
-.sort-tabs label { padding: 7px 14px; }
-.sort-hint { margin: -4px 0 14px; }
-.sort-hint[hidden] { display: none; }
-.tool-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.tool-uses { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-.tool-foot .tag { margin-left: auto; }
+.tool-bar .hint { margin: 2px 0 0; }
+.tool-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.tool-card.pressing { transform: scale(0.98); transition: transform 0.35s ease-out; }
+.tool-card.dragging {
+  z-index: 30;
+  cursor: grabbing;
+  box-shadow: 10px 12px 0 var(--shadow-color);
+  transition: none;
+  outline: 3px solid var(--hat);
+  outline-offset: 2px;
+}
+.tool-card.dropping { transition: transform 0.2s ease-out; }
+body.drag-active { cursor: grabbing; }
 
 /* ---------- 首頁：分享給朋友 ---------- */
 .share-btn { margin-top: 16px; }
@@ -690,8 +698,6 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
 }
 .share-qr svg { display: block; width: 100%; height: 100%; }
 .share-url { margin: 12px 0 16px; font-size: 0.85rem; color: var(--muted); word-break: break-all; }
-.share-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.share-actions { display: grid; gap: 10px; }
 .share-actions .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding-left: 10px; padding-right: 10px; }
 .share-actions .btn[hidden] { display: none; }
-.share-actions #share-native, .share-actions #share-copy { grid-column: 1 / -1; }
-.share-line { background: #06c755; border-color: var(--ink); color: var(--ink); }  /* LINE 綠配深色字，對比才夠 */

@@ -47,14 +47,14 @@
     </div>
 
     <div class="tool-bar">
-      <h2 data-i18n="home.tools">小工具</h2>
-      <div class="segmented sort-tabs" role="radiogroup" data-i18n-attr="aria-label: sort.label" aria-label="排序方式">
-        <input type="radio" name="sort" id="sort-freq" value="freq" checked><label for="sort-freq" data-i18n="sort.freq">常用</label>
-        <input type="radio" name="sort" id="sort-recent" value="recent"><label for="sort-recent" data-i18n="sort.recent">最近</label>
-        <input type="radio" name="sort" id="sort-default" value="default"><label for="sort-default" data-i18n="sort.default">預設</label>
+      <div>
+        <h2 data-i18n="home.tools">小工具</h2>
+        <p class="hint" data-i18n="sort.hint">長按卡片拖曳，可以調整順序。</p>
       </div>
+      <button type="button" class="link-btn" id="order-reset" data-i18n="sort.reset" hidden>恢復預設順序</button>
     </div>
-    <p class="hint sort-hint" id="sort-hint" hidden></p>
+    <p class="visually-hidden" id="sort-kbd" data-i18n="sort.kbd">按 Alt 加上下方向鍵可以調整順序。</p>
+    <p class="visually-hidden" id="sort-live" aria-live="polite"></p>
     <div class="tool-grid" id="tool-grid">
       <div class="tool-card" data-tool="split">
         <h3><button type="button" class="tool-head" aria-expanded="false" aria-controls="more-split">
@@ -145,8 +145,6 @@
       <p class="share-url" id="share-url"></p>
       <div class="share-actions">
         <button type="button" class="btn" id="share-native" data-i18n="share.native" hidden>分享…</button>
-        <a class="btn share-line" id="share-line" target="_blank" rel="noopener" data-i18n="share.line">LINE</a>
-        <a class="btn btn-ghost" id="share-fb" target="_blank" rel="noopener">Facebook</a>
         <button type="button" class="btn btn-ghost" id="share-copy" data-i18n="share.copy">複製連結</button>
       </div>
     </div>

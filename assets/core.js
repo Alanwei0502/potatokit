@@ -149,17 +149,14 @@
       "home.desc": "PotatoKit 馬鈴薯工具箱：電費試算、分帳、網路測速、圖片壓縮、QR Code 等生活實用小工具，全部在你的裝置上處理，可安裝成 App、離線使用。",
       "home.bubble": "懶得弄？交給馬鈴薯。",
       "home.tools": "小工具",
-      "sort.label": "排序方式",
-      "sort.freq": "常用",
-      "sort.recent": "最近",
-      "sort.default": "預設",
-      "sort.hint.empty": "多用幾次之後，你最常用的工具就會排在最前面。",
-      "sort.uses": "用過 {n} 次",
+      "sort.hint": "長按卡片拖曳，可以調整順序。",
+      "sort.reset": "恢復預設順序",
+      "sort.kbd": "按 Alt 加上下方向鍵可以調整順序。",
+      "sort.moved": "{name} 移到第 {n} 個",
       "share.open": "📣 分享給朋友",
       "share.title": "把 PotatoKit 分享給朋友",
       "share.lead": "朋友用手機相機掃這個 QR Code，或把連結傳給他。",
       "share.native": "分享…",
-      "share.line": "傳到 LINE",
       "share.copy": "複製連結",
       "share.copied": "已複製 ✓",
       "share.close": "關閉",
@@ -199,17 +196,14 @@
       "home.desc": "PotatoKit: handy everyday tools, like a Taipower bill estimator, a bill splitter, an internet speed test, an image compressor and a QR code generator. Everything runs on your device, installs as an app and works offline.",
       "home.bubble": "Can't be bothered? Hand it to the potato.",
       "home.tools": "Tools",
-      "sort.label": "Sort by",
-      "sort.freq": "Most used",
-      "sort.recent": "Recent",
-      "sort.default": "Default",
-      "sort.hint.empty": "Use a few tools and your favorites will move to the front.",
-      "sort.uses": "Used {n}×",
+      "sort.hint": "Press and hold a card, then drag to reorder.",
+      "sort.reset": "Restore default order",
+      "sort.kbd": "Press Alt with the up or down arrow to reorder.",
+      "sort.moved": "{name} moved to position {n}",
       "share.open": "📣 Share with friends",
       "share.title": "Share PotatoKit with friends",
       "share.lead": "Have a friend scan this QR code with their phone camera, or send them the link.",
       "share.native": "Share…",
-      "share.line": "Send on LINE",
       "share.copy": "Copy link",
       "share.copied": "Copied ✓",
       "share.close": "Close",
@@ -232,25 +226,8 @@
     },
   });
 
-  // ---------- 使用紀錄（首頁依常用程度排序用，只存在這台裝置） ----------
-  const LS_USAGE = "potatokit.usage.v1";
-  function usage() {
-    try { return JSON.parse(read(LS_USAGE)) || {}; } catch (_) { return {}; }
-  }
-  (function track() {
-    const m = location.pathname.match(/\/tools\/([\w-]+)\//);
-    if (!m) return;
-    const all = usage();
-    const u = all[m[1]] || { count: 0, last: 0 };
-    const now = Date.now();
-    if (now - u.last > 30 * 60 * 1000) u.count += 1;   // 30 分鐘內重新整理不重複計算
-    u.last = now;
-    all[m[1]] = u;
-    write(LS_USAGE, JSON.stringify(all));
-  })();
-
   window.PotatoKit = {
-    t, add, apply, setLang, usage,
+    t, add, apply, setLang,
     get lang() { return lang; },
     get theme() { return effectiveTheme(); },
     locale: () => (lang === "en" ? "en-US" : "zh-TW"),

@@ -1,4 +1,4 @@
-// 首頁：工具卡片展開／收合、依使用頻率排序、分享給朋友。
+// 首頁：工具卡片展開／收合、長按拖曳排序、分享給朋友。
 (function () {
   const PK = window.PotatoKit;
   const t = (k, v) => PK.t(k, v);
@@ -30,81 +30,202 @@
     const name = card.querySelector(".tool-name");
     const go = card.querySelector(".tag");
     if (name && go) {
-      // 「開工」的報讀名稱帶上工具名；旁邊放「用過幾次」
       name.id = `name-${card.dataset.tool}`;
-      go.setAttribute("aria-describedby", name.id);
-      const foot = document.createElement("div");
-      foot.className = "tool-foot";
-      const uses = document.createElement("span");
-      uses.className = "tool-uses";
-      go.replaceWith(foot);
-      foot.append(uses, go);
+      go.setAttribute("aria-describedby", name.id);   // 「開工」的報讀名稱帶上工具名
     }
+    if (card.dataset.tool !== "more") card.querySelector(".tool-head").setAttribute("aria-describedby", "sort-kbd");
     setOpen(card, opened.includes(card.dataset.tool));
   });
+
+  let justDragged = false;
+  // 拖曳放開後瀏覽器會補一個 click，攔下來，不要順便展開／收合
+  grid.addEventListener("click", (e) => {
+    if (justDragged) { e.stopPropagation(); e.preventDefault(); justDragged = false; }
+  }, true);
 
   grid.addEventListener("click", (e) => {
     if (e.target.closest("a")) return;            // 開工：照常進入工具
     const card = e.target.closest(".tool-card");
     if (!card) return;
-    if (String(window.getSelection ? window.getSelection() : "").length && !e.target.closest("button")) return; // 正在選取文字
     setOpen(card, !card.classList.contains("open"));
     rememberOpen();
   });
 
   // =====================================================================
-  // 排序：常用（次數多的在前）／最近（最近用過的在前）／預設
+  // 排序：長按卡片拖曳（觸控、滑鼠），或 Alt＋上下鍵（鍵盤）。順序存在這台裝置。
   // =====================================================================
-  const SORT_KEY = "potatokit.home.sort";
-  let sortMode = "freq";
-  try { sortMode = localStorage.getItem(SORT_KEY) || "freq"; } catch (_) {}
-  if (!["freq", "recent", "default"].includes(sortMode)) sortMode = "freq";
-  document.querySelector(`input[name="sort"][value="${sortMode}"]`).checked = true;
+  const ORDER_KEY = "potatokit.home.order";
+  const byId = Object.fromEntries(cards.map((c) => [c.dataset.tool, c]));
+  const currentOrder = () => [...grid.querySelectorAll(".tool-card")].map((c) => c.dataset.tool);
+  const isDefault = (ids) => ids.join() === defaultOrder.join();
 
-  function order(mode, usage) {
-    const idx = (id) => defaultOrder.indexOf(id);
-    const u = (id) => usage[id] || { count: 0, last: 0 };
+  function loadOrder() {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem(ORDER_KEY)) || []; } catch (_) {}
     const tools = defaultOrder.filter((id) => id !== "more");
-    if (mode === "freq") tools.sort((a, b) => u(b).count - u(a).count || u(b).last - u(a).last || idx(a) - idx(b));
-    if (mode === "recent") tools.sort((a, b) => u(b).last - u(a).last || idx(a) - idx(b));
-    return [...tools, "more"];                  // 「更多工具」永遠在最後
+    const ids = saved.filter((id) => tools.includes(id));
+    tools.forEach((id) => { if (!ids.includes(id)) ids.push(id); });   // 之後新增的工具接在後面
+    return [...ids, "more"];                                         // 「更多工具」永遠在最後
+  }
+  function saveOrder() {
+    const ids = currentOrder();
+    try {
+      if (isDefault(ids)) localStorage.removeItem(ORDER_KEY);
+      else localStorage.setItem(ORDER_KEY, JSON.stringify(ids.filter((id) => id !== "more")));
+    } catch (_) {}
+    $("order-reset").hidden = isDefault(ids);
   }
 
-  function applySort(animate) {
-    const usage = PK.usage();
-    const ids = order(sortMode, usage);
-    const byId = Object.fromEntries(cards.map((c) => [c.dataset.tool, c]));
-
-    // FLIP：記下舊位置 → 換順序 → 從舊位置滑到新位置
-    const before = animate && !reduceMotion.matches ? new Map(cards.map((c) => [c, c.getBoundingClientRect()])) : null;
-    ids.forEach((id) => grid.appendChild(byId[id]));
-    if (before) {
-      cards.forEach((c) => {
-        const a = before.get(c), b = c.getBoundingClientRect();
-        const dx = a.left - b.left, dy = a.top - b.top;
-        if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
-      });
-    }
-
+  // FLIP：先記下位置 → 改 DOM 順序 → 從舊位置滑到新位置
+  function flip(change, skip) {
+    const before = reduceMotion.matches ? null : new Map(cards.map((c) => [c, c.getBoundingClientRect()]));
+    change();
+    if (!before) return;
     cards.forEach((c) => {
-      const el = c.querySelector(".tool-uses");
-      if (el) { const n = (usage[c.dataset.tool] || {}).count || 0; el.textContent = n ? t("sort.uses", { n }) : ""; }
+      if (c === skip) return;
+      const a = before.get(c), b = c.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
     });
-    const any = Object.keys(usage).length > 0;
-    const hint = $("sort-hint");
-    hint.hidden = any || sortMode === "default";
-    hint.textContent = t("sort.hint.empty");
   }
 
-  document.querySelectorAll('input[name="sort"]').forEach((r) => r.addEventListener("change", () => {
-    sortMode = r.value;
-    try { localStorage.setItem(SORT_KEY, sortMode); } catch (_) {}
-    applySort(true);
-  }));
-  // 從工具按返回（頁面從快取還原）時，依最新的使用紀錄重排
-  window.addEventListener("pageshow", (e) => { if (e.persisted) applySort(false); });
-  document.addEventListener("potatokit:langchange", () => applySort(false));
-  applySort(false);
+  function applyOrder(ids, animate) {
+    const run = () => ids.forEach((id) => grid.appendChild(byId[id]));
+    animate ? flip(run) : run();
+    $("order-reset").hidden = isDefault(ids);
+  }
+  applyOrder(loadOrder(), false);
+
+  $("order-reset").addEventListener("click", () => {
+    applyOrder(defaultOrder, true);
+    saveOrder();
+    $("sort-live").textContent = t("sort.reset");
+  });
+
+  // ---- 長按拖曳 ----
+  const LONG_PRESS = 380, SLOP = 8;
+  let press = null;   // { card, id, x, y, timer }
+  let drag = null;    // { card, id, offX, offY, tx, ty, px, py }
+
+  grid.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || drag) return;
+    const card = e.target.closest(".tool-card");
+    if (!card || card.dataset.tool === "more" || e.target.closest("a")) return;
+    press = { card, id: e.pointerId, x: e.clientX, y: e.clientY };
+    card.classList.add("pressing");
+    press.timer = setTimeout(() => startDrag(e.pointerId, press.x, press.y), LONG_PRESS);
+  });
+
+  function cancelPress() {
+    if (!press) return;
+    clearTimeout(press.timer);
+    press.card.classList.remove("pressing");
+    press = null;
+  }
+
+  function startDrag(pointerId, x, y) {
+    if (!press) return;
+    const card = press.card;
+    card.classList.remove("pressing");
+    press = null;
+    const r = layoutRect(card);
+    drag = { card, id: pointerId, offX: x - r.left, offY: y - r.top, tx: 0, ty: 0, px: x, py: y, lock: null };
+    card.classList.add("dragging");
+    document.body.classList.add("drag-active");
+    try { card.setPointerCapture(pointerId); } catch (_) {}
+    if (navigator.vibrate) navigator.vibrate(12);
+    autoScroll();
+  }
+
+  // 卡片「排版上」的位置（不含拖曳位移和滑動動畫），grid 是 position: relative
+  function layoutRect(c) {
+    const g = grid.getBoundingClientRect();
+    const left = g.left + c.offsetLeft, top = g.top + c.offsetTop;
+    return { left, top, right: left + c.offsetWidth, bottom: top + c.offsetHeight };
+  }
+  const inside = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+
+  function position() {
+    const { card } = drag;
+    const base = layoutRect(card);
+    drag.tx = drag.px - drag.offX - base.left;
+    drag.ty = drag.py - drag.offY - base.top;
+    card.style.transform = `translate(${drag.tx}px, ${drag.ty}px) scale(1.03)`;
+  }
+
+  function reorder() {
+    const { card, px, py } = drag;
+    // 剛換過位置的卡片：手指離開它之前不再換，避免兩張卡片來回跳
+    if (drag.lock && !inside(layoutRect(drag.lock), px, py)) drag.lock = null;
+    const target = cards.find((c) => c !== card && c !== drag.lock && c.dataset.tool !== "more" && inside(layoutRect(c), px, py));
+    if (!target) return;
+    const order = currentOrder();
+    const from = order.indexOf(card.dataset.tool), to = order.indexOf(target.dataset.tool);
+    flip(() => grid.insertBefore(card, to > from ? target.nextSibling : target), card);
+    drag.lock = target;
+    position();
+  }
+
+  function autoScroll() {
+    if (!drag) return;
+    const edge = 70, y = drag.py;
+    let v = 0;
+    if (y < edge) v = -Math.ceil((edge - y) / 6);
+    else if (y > innerHeight - edge) v = Math.ceil((y - (innerHeight - edge)) / 6);
+    if (v) { scrollBy(0, v); position(); reorder(); }
+    requestAnimationFrame(autoScroll);
+  }
+
+  grid.addEventListener("pointermove", (e) => {
+    if (press && e.pointerId === press.id) {
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > SLOP) cancelPress();   // 在捲動，不是長按
+      return;
+    }
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.px = e.clientX; drag.py = e.clientY;
+    position();
+    reorder();
+  });
+
+  function endDrag(e) {
+    if (press && (!e || e.pointerId === press.id)) cancelPress();
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const { card } = drag;
+    drag = null;
+    document.body.classList.remove("drag-active");
+    card.classList.remove("dragging");
+    card.classList.add("dropping");
+    card.style.transform = "";
+    setTimeout(() => card.classList.remove("dropping"), 220);
+    justDragged = true;
+    setTimeout(() => (justDragged = false), 400);
+    saveOrder();
+    const n = currentOrder().indexOf(card.dataset.tool) + 1;
+    $("sort-live").textContent = t("sort.moved", { name: card.querySelector(".tool-name").textContent, n });
+  }
+  grid.addEventListener("pointerup", endDrag);
+  grid.addEventListener("pointercancel", endDrag);
+  grid.addEventListener("contextmenu", (e) => { if (press || drag) e.preventDefault(); });
+  // 拖曳時不讓手機捲動畫面（需要 passive: false 才能擋）
+  document.addEventListener("touchmove", (e) => { if (drag) e.preventDefault(); }, { passive: false });
+
+  // ---- 鍵盤：Alt＋上下（左右）方向鍵移動 ----
+  grid.addEventListener("keydown", (e) => {
+    if (!e.altKey || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    const card = e.target.closest(".tool-card");
+    if (!card || card.dataset.tool === "more") return;
+    e.preventDefault();
+    const order = currentOrder().filter((id) => id !== "more");
+    const i = order.indexOf(card.dataset.tool);
+    const j = i + (e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1);
+    if (j < 0 || j >= order.length) return;
+    order.splice(i, 1);
+    order.splice(j, 0, card.dataset.tool);
+    applyOrder([...order, "more"], true);
+    saveOrder();
+    card.querySelector(".tool-head").focus();
+    $("sort-live").textContent = t("sort.moved", { name: card.querySelector(".tool-name").textContent, n: j + 1 });
+  });
 
   // =====================================================================
   // 分享給朋友
@@ -134,14 +255,11 @@
     }
   }
 
-  function fillLinks() {
-    const text = t("share.text");
-    $("share-url").textContent = shareUrl;
-    $("share-line").href = "https://social-plugins.line.me/lineit/share?url=" + encodeURIComponent(shareUrl) + "&text=" + encodeURIComponent(text);
-    $("share-fb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl);
-  }
+  $("share-url").textContent = shareUrl;
 
-  if (navigator.share) {
+  if (!navigator.share) {
+    $("share-copy").classList.remove("btn-ghost");   // 沒有系統分享時，複製連結就是主要按鈕
+  } else {
     $("share-native").hidden = false;
     $("share-native").addEventListener("click", () => {
       navigator.share({ title: "PotatoKit", text: t("share.text"), url: shareUrl }).catch(() => {});
@@ -149,7 +267,6 @@
   }
 
   $("share-open").addEventListener("click", () => {
-    fillLinks();
     drawQR();
     dialog.showModal();
   });
@@ -167,5 +284,4 @@
     btn.textContent = t("share.copied");
     setTimeout(() => (btn.textContent = t("share.copy")), 1500);
   });
-  document.addEventListener("potatokit:langchange", fillLinks);
 })();
