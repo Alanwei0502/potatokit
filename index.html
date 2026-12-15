@@ -16,6 +16,7 @@
   <script src="assets/core.js"></script>
   <link rel="stylesheet" href="assets/style.css">
   <script src="assets/pwa.js" defer></script>
+  <script src="assets/home.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -44,41 +45,83 @@
       <button type="button" class="btn" data-i18n="install.btn">安裝 App</button>
     </div>
 
-    <div class="tool-grid">
-      <a class="tool-card" href="tools/electricity/">
-        <span class="tool-icon">⚡</span>
-        <h3 data-i18n="tool.electricity.name">台電電費計算</h3>
-        <p data-i18n="tool.electricity.desc">輸入度數或電表讀數，依住宅累進電價試算夏月／非夏月電費。</p>
-        <span class="tag" data-i18n="home.go">開工</span>
-      </a>
-      <a class="tool-card" href="tools/speedtest/">
-        <span class="tool-icon">📶</span>
-        <h3 data-i18n="tool.speedtest.name">網路速度測試</h3>
-        <p data-i18n="tool.speedtest.desc">測量延遲、下載與上傳速度，看看現在的網路能做什麼，並保留最近的紀錄。</p>
-        <span class="tag" data-i18n="home.go">開工</span>
-      </a>
-      <a class="tool-card" href="tools/image-compress/">
-        <span class="tool-icon">🖼️</span>
-        <h3 data-i18n="tool.imagecompress.name">圖片壓縮</h3>
-        <p data-i18n="tool.imagecompress.desc">把照片變小、縮尺寸或轉成 JPEG／WebP，可指定檔案大小。圖片不會上傳。</p>
-        <span class="tag" data-i18n="home.go">開工</span>
-      </a>
-      <a class="tool-card" href="tools/qrcode/">
-        <span class="tool-icon">🔳</span>
-        <h3 data-i18n="tool.qrcode.name">QR Code 產生器</h3>
-        <p data-i18n="tool.qrcode.desc">網址、文字、Wi‑Fi、電話做成 QR Code，可換顏色、放 Logo，下載 PNG／SVG。</p>
-        <span class="tag" data-i18n="home.go">開工</span>
-      </a>
-      <a class="tool-card" href="tools/split/">
-        <span class="tool-icon">🧾</span>
-        <h3 data-i18n="tool.split.name">分帳計算機</h3>
-        <p data-i18n="tool.split.desc">聚餐、出遊、合買怎麼分？平均分或各付各的，算出誰該轉給誰，結果直接貼到 LINE。</p>
-        <span class="tag" data-i18n="home.go">開工</span>
-      </a>
-      <div class="tool-card placeholder">
-        <span class="tool-icon">🧰</span>
-        <h3 data-i18n="home.more.title">更多工具</h3>
-        <p data-i18n="home.more.desc">馬鈴薯正在慢慢打包下一個工具…</p>
+    <div class="tool-grid" id="tool-grid">
+      <div class="tool-card" data-tool="electricity">
+        <h3><button type="button" class="tool-head" aria-expanded="false" aria-controls="more-electricity">
+          <span class="tool-icon" aria-hidden="true">⚡</span>
+          <span class="tool-name" data-i18n="tool.electricity.name">台電電費計算</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tool-more" id="more-electricity" inert>
+          <div class="tool-more-inner"><div class="tool-more-body">
+            <p data-i18n="tool.electricity.desc">輸入度數或電表讀數，依住宅累進電價試算夏月／非夏月電費。</p>
+            <a class="tag" href="tools/electricity/" data-i18n="home.go">開工</a>
+          </div></div>
+        </div>
+      </div>
+      <div class="tool-card" data-tool="speedtest">
+        <h3><button type="button" class="tool-head" aria-expanded="false" aria-controls="more-speedtest">
+          <span class="tool-icon" aria-hidden="true">📶</span>
+          <span class="tool-name" data-i18n="tool.speedtest.name">網路速度測試</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tool-more" id="more-speedtest" inert>
+          <div class="tool-more-inner"><div class="tool-more-body">
+            <p data-i18n="tool.speedtest.desc">測量延遲、下載與上傳速度，看看現在的網路能做什麼，並保留最近的紀錄。</p>
+            <a class="tag" href="tools/speedtest/" data-i18n="home.go">開工</a>
+          </div></div>
+        </div>
+      </div>
+      <div class="tool-card" data-tool="image-compress">
+        <h3><button type="button" class="tool-head" aria-expanded="false" aria-controls="more-image-compress">
+          <span class="tool-icon" aria-hidden="true">🖼️</span>
+          <span class="tool-name" data-i18n="tool.imagecompress.name">圖片壓縮</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tool-more" id="more-image-compress" inert>
+          <div class="tool-more-inner"><div class="tool-more-body">
+            <p data-i18n="tool.imagecompress.desc">把照片變小、縮尺寸或轉成 JPEG／WebP，可指定檔案大小。圖片不會上傳。</p>
+            <a class="tag" href="tools/image-compress/" data-i18n="home.go">開工</a>
+          </div></div>
+        </div>
+      </div>
+      <div class="tool-card" data-tool="qrcode">
+        <h3><button type="button" class="tool-head" aria-expanded="false" aria-controls="more-qrcode">
+          <span class="tool-icon" aria-hidden="true">🔳</span>
+          <span class="tool-name" data-i18n="tool.qrcode.name">QR Code 產生器</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tool-more" id="more-qrcode" inert>
+          <div class="tool-more-inner"><div class="tool-more-body">
+            <p data-i18n="tool.qrcode.desc">網址、文字、Wi‑Fi、電話做成 QR Code，可換顏色、放 Logo，下載 PNG／SVG。</p>
+            <a class="tag" href="tools/qrcode/" data-i18n="home.go">開工</a>
+          </div></div>
+        </div>
+      </div>
+      <div class="tool-card" data-tool="split">
+        <h3><button type="button" class="tool-head" aria-expanded="false" aria-controls="more-split">
+          <span class="tool-icon" aria-hidden="true">🧾</span>
+          <span class="tool-name" data-i18n="tool.split.name">分帳計算機</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tool-more" id="more-split" inert>
+          <div class="tool-more-inner"><div class="tool-more-body">
+            <p data-i18n="tool.split.desc">聚餐、出遊、合買怎麼分？平均分或各付各的，算出誰該轉給誰，結果直接貼到 LINE。</p>
+            <a class="tag" href="tools/split/" data-i18n="home.go">開工</a>
+          </div></div>
+        </div>
+      </div>
+      <div class="tool-card placeholder" data-tool="more">
+        <h3><button type="button" class="tool-head" aria-expanded="false" aria-controls="more-more">
+          <span class="tool-icon" aria-hidden="true">🧰</span>
+          <span class="tool-name" data-i18n="home.more.title">更多工具</span>
+          <span class="chev" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tool-more" id="more-more" inert>
+          <div class="tool-more-inner"><div class="tool-more-body">
+            <p data-i18n="home.more.desc">馬鈴薯正在慢慢打包下一個工具…</p>
+          </div></div>
+        </div>
       </div>
     </div>
   </main>
