@@ -1,6 +1,6 @@
 // PotatoKit Service Worker：預先快取所有檔案，離線也能開。
 // 每次修改網站內容後，把 VERSION 加 1，手機上的 App 才會抓到新版。
-const VERSION = "v24";
+const VERSION = "v25";
 const CACHE = `potatokit-${VERSION}`;
 
 // 路徑相對於 sw.js 所在位置（網站根目錄），在 GitHub Pages 子路徑下也能用
@@ -51,6 +51,12 @@ const PRECACHE = [
   "tools/split/split.js",
   "tools/split/i18n.js",
   "tools/split/app.js",
+  "tools/pomodoro/",
+  "tools/pomodoro/index.html",
+  "tools/pomodoro/pomodoro.css",
+  "tools/pomodoro/pomodoro.js",
+  "tools/pomodoro/i18n.js",
+  "tools/pomodoro/app.js",
 ];
 
 self.addEventListener("install", (event) => {
@@ -75,6 +81,18 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "version" && event.ports[0]) {
     event.ports[0].postMessage({ version: VERSION });
   }
+});
+
+// 點通知（番茄鐘）：回到已開著的頁面，沒有就打開番茄鐘
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL("tools/pomodoro/", self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => c.url.startsWith(target)) || list[0];
+      return open ? open.focus() : self.clients.openWindow(target);
+    })
+  );
 });
 
 // 先回快取（快），同時在背景向網路抓新版更新快取（stale-while-revalidate）

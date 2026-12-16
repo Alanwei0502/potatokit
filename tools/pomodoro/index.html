@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="pomo.title">番茄鐘｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: pomo.desc" content="番茄工作法計時器：專注 25 分鐘、休息 5 分鐘，四輪後長休息。時間可以自己調，結束有提示音和通知，記錄今天完成幾個番茄，離線也能用。">
+  <meta name="theme-color" content="#2f2c2a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PotatoKit 馬鈴薯工具箱">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:url" content="https://alanwei0502.github.io/potatokit/tools/pomodoro/">
+  <meta property="og:title" content="番茄鐘｜PotatoKit 馬鈴薯工具箱">
+  <meta property="og:description" content="番茄工作法計時器：專注 25 分鐘、休息 5 分鐘，四輪後長休息。時間可以自己調，結束有提示音和通知，記錄今天完成幾個番茄，離線也能用。">
+  <meta property="og:image" content="https://alanwei0502.github.io/potatokit/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PotatoKit 馬鈴薯工具箱：戴安全帽、提工具箱的馬鈴薯吉祥物">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://alanwei0502.github.io/potatokit/tools/pomodoro/">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../assets/icons/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="PotatoKit">
+  <script src="../../assets/core.js"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="pomodoro.css">
+  <script src="../../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand back" href="../../" data-i18n-attr="aria-label: nav.home" aria-label="回馬鈴薯工具箱首頁"><picture><source srcset="../../assets/badge.avif" type="image/avif"><img src="../../assets/badge.png" alt="" width="128" height="128"></picture><span>Potato<span class="kit">Kit</span></span></a>
+      <span class="crumb" data-i18n="tool.pomodoro.name">番茄鐘</span>
+      <div class="header-actions" data-header-actions></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title"><span class="tool-icon">🍅</span><h1 data-i18n="tool.pomodoro.name">番茄鐘</h1></div>
+    <p class="lead" data-i18n="pomo.lead">專心做一段、休息一下，四輪之後休息久一點。時間交給馬鈴薯顧，你只管上工。</p>
+
+    <div class="pomo-layout">
+      <div class="pomo-main">
+        <section class="card timer-card" id="timer-card" data-phase="focus">
+          <div class="segmented phase-tabs" role="radiogroup" data-i18n-attr="aria-label: pomo.phase" aria-label="階段">
+            <input type="radio" name="phase" id="phase-focus" value="focus" checked><label for="phase-focus" data-i18n="pomo.focus">專注</label>
+            <input type="radio" name="phase" id="phase-short" value="short"><label for="phase-short" data-i18n="pomo.short">短休息</label>
+            <input type="radio" name="phase" id="phase-long" value="long"><label for="phase-long" data-i18n="pomo.long">長休息</label>
+          </div>
+
+          <div class="dial">
+            <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <circle class="dial-outline" cx="100" cy="100" r="88"></circle>
+              <circle class="dial-track" cx="100" cy="100" r="88"></circle>
+              <circle class="dial-bar" id="dial-bar" cx="100" cy="100" r="88" pathLength="1000"></circle>
+            </svg>
+            <div class="dial-face">
+              <div class="dial-time amount" id="time" role="timer" aria-atomic="true">25:00</div>
+              <div class="dial-status" id="status" data-i18n="pomo.status.idle">準備好了</div>
+            </div>
+          </div>
+
+          <div class="rounds" id="rounds" role="img"></div>
+
+          <div class="controls">
+            <button type="button" class="btn btn-ghost ctl-side" id="reset" data-i18n="pomo.reset">重來</button>
+            <button type="button" class="btn ctl-main" id="toggle" data-i18n="pomo.start">開始</button>
+            <button type="button" class="btn btn-ghost ctl-side" id="skip" data-i18n="pomo.skip">跳過</button>
+          </div>
+          <p class="kbd-hint hint" data-i18n="pomo.kbd">鍵盤：空白鍵開始／暫停。</p>
+          <p class="visually-hidden" id="live" aria-live="polite"></p>
+        </section>
+
+        <section class="card today">
+          <div class="today-head">
+            <h2 data-i18n="pomo.today">今天</h2>
+            <button type="button" class="link-btn" id="clear-today" data-i18n="pomo.today.clear" hidden>清除今天的紀錄</button>
+          </div>
+          <div class="today-stats">
+            <div><b class="amount" id="today-count">0</b><span data-i18n="pomo.today.count">個番茄</span></div>
+            <div><b class="amount" id="today-min">0</b><span data-i18n="pomo.today.min">分鐘專注</span></div>
+          </div>
+          <p class="tomatoes" id="tomatoes" aria-hidden="true"></p>
+        </section>
+      </div>
+
+      <section class="card settings">
+        <h2 data-i18n="pomo.settings">設定</h2>
+        <div class="steppers">
+          <div class="field">
+            <label for="set-focus" data-i18n="pomo.set.focus">專注（分鐘）</label>
+            <div class="stepper" data-for="set-focus">
+              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomo.minus" aria-label="減少">−</button>
+              <input type="text" id="set-focus" inputmode="numeric" enterkeyhint="done" data-min="1" data-max="90" data-key="focus">
+              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomo.plus" aria-label="增加">＋</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="set-short" data-i18n="pomo.set.short">短休息（分鐘）</label>
+            <div class="stepper" data-for="set-short">
+              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomo.minus" aria-label="減少">−</button>
+              <input type="text" id="set-short" inputmode="numeric" enterkeyhint="done" data-min="1" data-max="30" data-key="short">
+              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomo.plus" aria-label="增加">＋</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="set-long" data-i18n="pomo.set.long">長休息（分鐘）</label>
+            <div class="stepper" data-for="set-long">
+              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomo.minus" aria-label="減少">−</button>
+              <input type="text" id="set-long" inputmode="numeric" enterkeyhint="done" data-min="1" data-max="60" data-key="long">
+              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomo.plus" aria-label="增加">＋</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="set-every" data-i18n="pomo.set.every">幾個番茄後長休息</label>
+            <div class="stepper" data-for="set-every">
+              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomo.minus" aria-label="減少">−</button>
+              <input type="text" id="set-every" inputmode="numeric" enterkeyhint="done" data-min="2" data-max="8" data-key="every">
+              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomo.plus" aria-label="增加">＋</button>
+            </div>
+          </div>
+        </div>
+        <p class="note" id="set-note"></p>
+
+        <div class="toggles">
+          <label class="check"><input type="checkbox" id="opt-auto"><span data-i18n="pomo.opt.auto">一段結束後自動開始下一段</span></label>
+          <label class="check"><input type="checkbox" id="opt-sound"><span data-i18n="pomo.opt.sound">提示音</span></label>
+          <label class="check" id="row-vibrate"><input type="checkbox" id="opt-vibrate"><span data-i18n="pomo.opt.vibrate">震動</span></label>
+          <label class="check" id="row-notify"><input type="checkbox" id="opt-notify"><span data-i18n="pomo.opt.notify">系統通知（切到別的分頁時提醒）</span></label>
+          <label class="check" id="row-wake"><input type="checkbox" id="opt-wake"><span data-i18n="pomo.opt.wake">計時時螢幕不要暗掉</span></label>
+        </div>
+        <p class="note" id="opt-note" role="alert"></p>
+        <button type="button" class="link-btn" id="set-default" data-i18n="pomo.set.default" hidden>改回 25／5／15 分鐘、4 個番茄</button>
+      </section>
+    </div>
+
+    <section class="card about">
+      <h2 data-i18n="pomo.about">小提醒</h2>
+      <ul class="about-list">
+        <li data-i18n="pomo.about.1">番茄工作法：專心做一件事 25 分鐘，休息 5 分鐘；每完成 4 個番茄，休息 15～30 分鐘。</li>
+        <li data-i18n="pomo.about.2">計時是用「幾點幾分結束」來算的，重新整理、關掉頁面再打開，時間都不會跑掉。</li>
+        <li data-i18n="pomo.about.3">手機鎖定螢幕或切到別的 App 時，瀏覽器可能會暫停，提醒會等你回來才響。想準時被叫，請讓這頁開在前面，並開啟「螢幕不要暗掉」。</li>
+        <li data-i18n="pomo.about.4">設定和今天的紀錄只存在這台裝置的瀏覽器裡，不會上傳。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
+
+  <script src="pomodoro.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
