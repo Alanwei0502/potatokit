@@ -20,6 +20,8 @@
   font: 900 1.3rem var(--font-display);
   cursor: pointer;
   box-shadow: var(--pop-sm);
+  -webkit-user-select: none;
+  user-select: none;
 }
 .step-btn:active { transform: translate(2px, 2px); box-shadow: none; }
 .step-btn:disabled { opacity: 0.45; cursor: not-allowed; }

@@ -66,6 +66,10 @@ a { color: var(--accent); font-weight: 600; }
 /* 觸控：去掉灰色點擊閃光（已有自己的按下效果） */
 a, button, label, input, select { -webkit-tap-highlight-color: transparent; }
 
+/* 手機：連點按鈕（例如＋／−）時不要觸發「點兩下放大」。
+   manipulation 仍保留捲動和兩指縮放，看不清楚的人照樣可以放大。 */
+html, a, button, label, input, select, textarea, summary { touch-action: manipulation; }
+
 /* 鍵盤操作時一律看得到焦點框 */
 :focus-visible { outline: 3px solid var(--hat-deep); outline-offset: 3px; border-radius: 6px; }
 .site-header :focus-visible { outline-color: var(--hat); }
