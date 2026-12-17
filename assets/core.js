@@ -176,7 +176,7 @@
       "tool.speedtest.name": "網路速度測試",
       "tool.speedtest.desc": "測量延遲、下載與上傳速度，看看現在的網路能做什麼，並保留最近的紀錄。",
       "tool.pomodoro.name": "番茄鐘",
-      "tool.pomodoro.desc": "專注 25 分鐘、休息 5 分鐘，四輪後長休息。結束會響、會通知，順便記下今天完成幾個番茄。",
+      "tool.pomodoro.desc": "專注、休息輪流來，每段時間和長休息的間隔都能自己設定。結束會響、會通知，順便記下今天完成幾個番茄。",
     },
     en: {
       "theme.toLight": "Switch to light mode",
@@ -224,7 +224,7 @@
       "tool.speedtest.name": "Internet Speed Test",
       "tool.speedtest.desc": "Measure latency, download and upload speed, see what your connection can handle, and keep recent results.",
       "tool.pomodoro.name": "Pomodoro Timer",
-      "tool.pomodoro.desc": "Focus for 25 minutes, break for 5, and take a long break after four rounds. It rings, notifies you, and tallies today's pomodoros.",
+      "tool.pomodoro.desc": "Alternate focus and breaks, and set each length and how often a long break comes. It rings, notifies you, and tallies today's pomodoros.",
     },
   });
 

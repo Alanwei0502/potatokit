@@ -129,40 +129,6 @@
 
 .about { margin-top: 0; }
 
-/* 「已…・復原」提示 */
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  padding: 4px 4px 4px 18px;
-  border: var(--stroke) solid var(--ink);
-  border-radius: 999px;
-  background: var(--charcoal);
-  color: #fff;
-  font-weight: 700;
-  box-shadow: var(--pop-sm);
-}
-.toast[hidden] { display: none; }
-.toast-undo {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--hat);
-  color: var(--ink);
-  font: 900 0.95rem var(--font-display);
-  cursor: pointer;
-}
-.toast-undo:focus-visible { outline-color: #fff; }
-
 @media (prefers-reduced-motion: reduce) {
   .dial-bar, .dial-time { transition: none; }
 }

@@ -2,8 +2,8 @@
 window.PotatoKit.add({
   "zh-Hant": {
     "pomo.title": "番茄鐘｜PotatoKit 馬鈴薯工具箱",
-    "pomo.desc": "番茄工作法計時器：專注 25 分鐘、休息 5 分鐘，四輪後長休息。時間可以自己調，結束有提示音和通知，記錄今天完成幾個番茄，離線也能用。",
-    "pomo.lead": "專心做一段、休息一下，四輪之後休息久一點。時間交給馬鈴薯顧，你只管上工。",
+    "pomo.desc": "番茄工作法計時器：專注、短休息、長休息輪流來，每段時間和幾個番茄後長休息都能自己設定。結束有提示音和通知，記錄今天完成幾個番茄，離線也能用。",
+    "pomo.lead": "專心做一段、休息一下，做滿幾個番茄就休息久一點。時間交給馬鈴薯顧，你只管上工。",
     "pomo.phase": "階段",
     "pomo.focus": "專注",
     "pomo.short": "短休息",
@@ -32,11 +32,6 @@ window.PotatoKit.add({
     "pomo.status.doneBreak": "休息夠了，該上工了",
     "pomo.doc.done": "⏰ {msg}｜番茄鐘",
     "pomo.doc.paused": "⏸ {time} {phase}｜番茄鐘",
-    "pomo.undo": "復原",
-    "pomo.toast.reset": "這一段已經重來",
-    "pomo.toast.skip": "已跳到{phase}",
-    "pomo.toast.switch": "已切到{phase}",
-    "pomo.toast.clear": "今天的紀錄已清除",
     "pomo.set.time": "時間",
     "pomo.set.flow": "自動開始",
     "pomo.set.alert": "提醒",
@@ -68,15 +63,15 @@ window.PotatoKit.add({
     "pomo.wake.fail": "這個瀏覽器現在沒辦法讓螢幕保持亮著。",
 
     "pomo.about": "小提醒",
-    "pomo.about.1": "番茄工作法：專心做一件事 25 分鐘，休息 5 分鐘；每完成 4 個番茄，休息 15～30 分鐘。",
+    "pomo.about.1": "番茄工作法：專心做一件事一段時間，再休息一下；做滿幾個番茄後，休息久一點。常見的設定是專注 25 分鐘、休息 5 分鐘、每 4 個番茄長休息一次，都可以在設定裡調整。",
     "pomo.about.2": "計時是用「幾點幾分結束」來算的，重新整理、關掉頁面再打開，時間都不會跑掉。",
     "pomo.about.3": "手機鎖定螢幕或切到別的 App 時，瀏覽器可能會暫停，提醒會等你回來才響。想準時被叫，請讓這頁開在前面，並開啟「螢幕不要暗掉」。",
     "pomo.about.4": "設定和今天的紀錄只存在這台裝置的瀏覽器裡，不會上傳。"
   },
   en: {
     "pomo.title": "Pomodoro Timer | PotatoKit",
-    "pomo.desc": "A Pomodoro timer: focus for 25 minutes, break for 5, and take a long break after four rounds. Adjustable times, sound and notifications, today's tally, and it works offline.",
-    "pomo.lead": "Focus for a bit, take a short break, and rest longer after four rounds. The potato keeps time; you just get to work.",
+    "pomo.desc": "A Pomodoro timer that cycles focus, short breaks and long breaks. Set each length and how many pomodoros come before a long break. Sound and notifications, today's tally, and it works offline.",
+    "pomo.lead": "Focus for a while, take a short break, and rest longer after a few pomodoros. The potato keeps time; you just get to work.",
     "pomo.phase": "Phase",
     "pomo.focus": "Focus",
     "pomo.short": "Short break",
@@ -105,11 +100,6 @@ window.PotatoKit.add({
     "pomo.status.doneBreak": "Break's over. Back to work",
     "pomo.doc.done": "⏰ {msg} | Pomodoro",
     "pomo.doc.paused": "⏸ {time} {phase} | Pomodoro",
-    "pomo.undo": "Undo",
-    "pomo.toast.reset": "Phase restarted",
-    "pomo.toast.skip": "Moved to {phase}",
-    "pomo.toast.switch": "Switched to {phase}",
-    "pomo.toast.clear": "Today's tally cleared",
     "pomo.set.time": "Times",
     "pomo.set.flow": "Auto-start",
     "pomo.set.alert": "Alerts",
@@ -141,7 +131,7 @@ window.PotatoKit.add({
     "pomo.wake.fail": "This browser can't keep the screen on right now.",
 
     "pomo.about": "Good to know",
-    "pomo.about.1": "The Pomodoro Technique: focus on one thing for 25 minutes, then break for 5. After 4 pomodoros, take 15–30 minutes off.",
+    "pomo.about.1": "The Pomodoro Technique: focus on one thing for a while, then take a short break, and rest longer after a few pomodoros. A common setup is 25 minutes of focus, 5-minute breaks and a long break every 4 pomodoros. You can change all of these in Settings.",
     "pomo.about.2": "The timer counts toward a fixed end time, so reloading or closing the page doesn't throw it off.",
     "pomo.about.3": "When your phone locks or you switch apps, the browser may pause, and the alert will wait until you come back. To be alerted on time, keep this page open in front and turn on \"Keep the screen on\".",
     "pomo.about.4": "Settings and today's tally stay in this browser on this device and are never uploaded."

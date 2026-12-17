@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title data-i18n="pomo.title">番茄鐘｜PotatoKit 馬鈴薯工具箱</title>
-  <meta name="description" data-i18n-attr="content: pomo.desc" content="番茄工作法計時器：專注 25 分鐘、休息 5 分鐘，四輪後長休息。時間可以自己調，結束有提示音和通知，記錄今天完成幾個番茄，離線也能用。">
+  <meta name="description" data-i18n-attr="content: pomo.desc" content="番茄工作法計時器：專注、短休息、長休息輪流來，每段時間和幾個番茄後長休息都能自己設定。結束有提示音和通知，記錄今天完成幾個番茄，離線也能用。">
   <meta name="theme-color" content="#2f2c2a">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PotatoKit 馬鈴薯工具箱">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:url" content="https://alanwei0502.github.io/potatokit/tools/pomodoro/">
   <meta property="og:title" content="番茄鐘｜PotatoKit 馬鈴薯工具箱">
-  <meta property="og:description" content="番茄工作法計時器：專注 25 分鐘、休息 5 分鐘，四輪後長休息。時間可以自己調，結束有提示音和通知，記錄今天完成幾個番茄，離線也能用。">
+  <meta property="og:description" content="番茄工作法計時器：專注、短休息、長休息輪流來，每段時間和幾個番茄後長休息都能自己設定。結束有提示音和通知，記錄今天完成幾個番茄，離線也能用。">
   <meta property="og:image" content="https://alanwei0502.github.io/potatokit/assets/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -38,7 +38,7 @@
 
   <main>
     <div class="page-title"><span class="tool-icon">🍅</span><h1 data-i18n="tool.pomodoro.name">番茄鐘</h1></div>
-    <p class="lead" data-i18n="pomo.lead">專心做一段、休息一下，四輪之後休息久一點。時間交給馬鈴薯顧，你只管上工。</p>
+    <p class="lead" data-i18n="pomo.lead">專心做一段、休息一下，做滿幾個番茄就休息久一點。時間交給馬鈴薯顧，你只管上工。</p>
 
     <div class="pomo-layout">
       <div class="pomo-main">
@@ -150,7 +150,7 @@
     <section class="card about">
       <h2 data-i18n="pomo.about">小提醒</h2>
       <ul class="about-list">
-        <li data-i18n="pomo.about.1">番茄工作法：專心做一件事 25 分鐘，休息 5 分鐘；每完成 4 個番茄，休息 15～30 分鐘。</li>
+        <li data-i18n="pomo.about.1">番茄工作法：專心做一件事一段時間，再休息一下；做滿幾個番茄後，休息久一點。常見的設定是專注 25 分鐘、休息 5 分鐘、每 4 個番茄長休息一次，都可以在設定裡調整。</li>
         <li data-i18n="pomo.about.2">計時是用「幾點幾分結束」來算的，重新整理、關掉頁面再打開，時間都不會跑掉。</li>
         <li data-i18n="pomo.about.5">時間到才算完成一個番茄；提早跳到休息的不算番茄，但做了幾分鐘會算進今天的專注時間。</li>
         <li data-i18n="pomo.about.3">手機鎖定螢幕或切到別的 App 時，瀏覽器可能會暫停，提醒會等你回來才響。想準時被叫，請讓這頁開在前面，並開啟「螢幕不要暗掉」。</li>
@@ -158,11 +158,6 @@
       </ul>
     </section>
   </main>
-
-  <div class="toast" id="toast" role="status" hidden>
-    <span id="toast-text"></span>
-    <button type="button" class="toast-undo" id="toast-undo" data-i18n="pomo.undo">復原</button>
-  </div>
 
   <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
 
