@@ -55,9 +55,18 @@
 .dot.on { background: var(--toolbox); }
 
 /* 按鈕 */
-.controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px; align-items: center; }
-.controls .btn { width: 100%; padding-left: 8px; padding-right: 8px; }
-.ctl-main { font-size: 1.2rem; min-height: 56px; }
+/* 主按鈕一整排最好按；重來、跳到下一段放在下面一排 */
+.controls { display: grid; gap: 10px; max-width: 360px; margin: 0 auto; }
+.controls .btn { width: 100%; padding-left: 10px; padding-right: 10px; }
+.ctl-main { font-size: 1.25rem; min-height: 58px; }
+.ctl-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ctl-row .btn { font-size: 0.95rem; }
+
+/* 暫停時時間變淡；時間到時圓環閃一下 */
+.dial-time { transition: opacity 0.2s; }
+.is-paused .dial-time { opacity: 0.5; }
+.just-done .dial { animation: pomo-done 0.45s ease-in-out 3; }
+@keyframes pomo-done { 50% { transform: scale(1.04); } }
 .kbd-hint { margin: 12px 0 0; }
 @media (hover: none) { .kbd-hint { display: none; } }
 
@@ -72,6 +81,28 @@
 .tomatoes:empty { display: none; }
 
 /* 設定 */
+.set-sub {
+  margin: 20px 0 8px;
+  padding-top: 16px;
+  border-top: 2px dashed var(--line);
+  font-size: 1rem;
+  color: var(--muted);
+}
+.settings h2 + .set-sub { margin-top: 0; padding-top: 0; border-top: 0; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.preset {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2.5px solid var(--outline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: 800 0.95rem var(--font-display);
+  cursor: pointer;
+  box-shadow: var(--pop-sm);
+}
+.preset[aria-pressed="true"] { background: var(--hat); color: var(--ink); }
+.preset:active { transform: translate(2px, 2px); box-shadow: none; }
 .steppers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 12px; }
 .stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; }
 .stepper input { text-align: center; font-variant-numeric: tabular-nums; padding-left: 4px; padding-right: 4px; }
@@ -86,6 +117,7 @@
   box-shadow: var(--pop-sm);
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 .step-btn:active { transform: translate(2px, 2px); box-shadow: none; }
 .step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -94,10 +126,43 @@
 .toggles { display: grid; gap: 2px; }
 .toggles .check[hidden] { display: none; }
 #opt-note { margin: 8px 0 0; }
-#set-default { margin-top: 6px; }
 
 .about { margin-top: 0; }
 
+/* 「已…・復原」提示 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 4px 4px 4px 18px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 999px;
+  background: var(--charcoal);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: var(--pop-sm);
+}
+.toast[hidden] { display: none; }
+.toast-undo {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--hat);
+  color: var(--ink);
+  font: 900 0.95rem var(--font-display);
+  cursor: pointer;
+}
+.toast-undo:focus-visible { outline-color: #fff; }
+
 @media (prefers-reduced-motion: reduce) {
-  .dial-bar { transition: none; }
+  .dial-bar, .dial-time { transition: none; }
 }

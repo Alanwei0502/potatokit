@@ -282,6 +282,8 @@
   $("share-open").addEventListener("click", () => {
     drawQR();
     dialog.showModal();
+    // 焦點放在視窗本身，不要預設落在「關閉」按鈕上（按 Tab 一樣會到第一個按鈕）
+    if (document.activeElement !== dialog) dialog.focus({ preventScroll: true });
   });
   $("share-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });   // 點旁邊的暗色區域關閉

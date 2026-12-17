@@ -52,7 +52,9 @@
   const canWake = "wakeLock" in navigator;
 
   function notify(ev) {
-    if (!settings.notify || !canNotify || Notification.permission !== "granted" || !document.hidden) return;
+    // 切到別的分頁、別的 App，或視窗在背景時才發通知；正在看這頁時，聲音就夠了
+    const away = document.hidden || !document.hasFocus();
+    if (!settings.notify || !canNotify || Notification.permission !== "granted" || !away) return;
     const title = t(ev.was === "focus" ? "pomo.notify.focus" : "pomo.notify.break");
     const opts = { body: t("pomo.done." + ev.was), tag: "potatokit-pomodoro", renotify: true, icon: "../../assets/icons/icon-192.png", lang: PK.lang === "en" ? "en" : "zh-Hant" };
     // Android 的 Chrome 只能透過 Service Worker 發通知
@@ -92,9 +94,11 @@
   const card = $("timer-card");
   const bar = $("dial-bar");
   let shownSec = -1;
-  let note = "";   // 剛結束一段時的說明
+  let done = "";              // 剛結束的是哪一段（focus／short／long），還沒按下一步前顯示「該休息了」等
+  let settingsPending = false; // 計時中改了時間：從下一段才生效
 
-  function phaseName(p) { return t("pomo." + p); }
+  const phaseName = (p) => t("pomo." + p);
+  const doneText = () => t(done === "focus" ? "pomo.status.doneFocus" : "pomo.status.doneBreak");
 
   function renderTime() {
     const now = Date.now();
@@ -107,22 +111,31 @@
     shownSec = sec;
     const text = Pomo.mmss(left);
     $("time").textContent = text;
-    document.title = timer.status === "idle" ? t("pomo.title") : t("pomo.doc", { time: text, phase: phaseName(timer.phase) });
+    const vars = { time: text, phase: phaseName(timer.phase) };
+    document.title = timer.status === "running" ? t("pomo.doc", vars)
+      : timer.status === "paused" ? t("pomo.doc.paused", vars)
+      : done ? t("pomo.doc.done", { msg: doneText() }) : t("pomo.title");
   }
 
   function render() {
     shownSec = -1;
+    const running = timer.status === "running", paused = timer.status === "paused", idle = timer.status === "idle";
+    if (!idle) done = "";
     card.dataset.phase = timer.phase;
+    card.classList.toggle("is-running", running);
+    card.classList.toggle("is-paused", paused);
     const radio = document.querySelector(`input[name="phase"][value="${timer.phase}"]`);
     if (radio) radio.checked = true;
 
-    const running = timer.status === "running";
-    $("toggle").textContent = t(running ? "pomo.pause" : timer.status === "paused" ? "pomo.resume" : "pomo.start");
-    $("reset").disabled = timer.status === "idle";
-    $("status").textContent = note && timer.status === "idle" ? note
+    // 按鈕：主按鈕說清楚要開始的是什麼；「跳到…」說清楚會去哪
+    $("toggle").textContent = running ? t("pomo.pause") : paused ? t("pomo.resume")
+      : t(timer.phase === "focus" ? "pomo.start.focus" : "pomo.start.break");
+    $("toggle").classList.toggle("btn-ghost", running);
+    $("reset").disabled = idle;
+    $("skip-label").textContent = t(timer.phase === "focus" ? "pomo.skip.toBreak" : "pomo.skip.toFocus");
+    $("status").textContent = done ? doneText()
       : running ? t(timer.phase === "focus" ? "pomo.status.focus" : "pomo.status.break")
-      : timer.status === "paused" ? t("pomo.status.paused") : t("pomo.status.idle");
-    card.classList.toggle("is-running", running);
+      : paused ? t("pomo.status.paused") : t("pomo.status.idle");
 
     // 這一輪的番茄
     const rounds = $("rounds");
@@ -145,7 +158,7 @@
     $("today-count").textContent = stats.count.toLocaleString(PK.locale());
     $("today-min").textContent = Math.round(stats.ms / Pomo.MIN).toLocaleString(PK.locale());
     $("tomatoes").textContent = "🍅".repeat(Math.min(stats.count, 24)) + (stats.count > 24 ? " …" : "");
-    $("clear-today").hidden = stats.count === 0;
+    $("clear-today").hidden = stats.count === 0 && stats.ms === 0;
 
     // 設定
     ["focus", "short", "long", "every"].forEach((k) => {
@@ -156,14 +169,20 @@
       btns[0].disabled = settings[k] <= lo;
       btns[1].disabled = settings[k] >= hi;
     });
-    $("opt-auto").checked = settings.auto;
+    document.querySelectorAll(".preset").forEach((b) => {
+      const v = { focus: Number(b.dataset.focus), short: Number(b.dataset.short) };
+      b.textContent = t("pomo.preset", v);
+      b.setAttribute("aria-label", t("pomo.preset.aria", v));
+      b.setAttribute("aria-pressed", String(settings.focus === v.focus && settings.short === v.short));
+    });
+    if (idle) settingsPending = false;
+    $("set-note").textContent = settingsPending ? t("pomo.set.next") : "";
+    $("opt-auto-break").checked = settings.autoBreak;
+    $("opt-auto-focus").checked = settings.autoFocus;
     $("opt-sound").checked = settings.sound;
     $("opt-vibrate").checked = settings.vibrate;
     $("opt-notify").checked = settings.notify && canNotify && Notification.permission === "granted";
     $("opt-wake").checked = settings.wake;
-    const d = Pomo.defaults;
-    $("set-default").hidden = ["focus", "short", "long", "every"].every((k) => settings[k] === d[k]);
-    if (timer.status === "idle") $("set-note").textContent = "";
 
     renderTime();
     schedule();
@@ -189,10 +208,14 @@
       const ev = Pomo.tick(timer, settings, now);
       if (ev) {
         stats = Pomo.record(stats, ev, now);
-        note = t("pomo.done." + ev.was);
-        $("live").textContent = note;
         save();
-        alertUser(ev);
+        hideToast();
+        render();
+        done = timer.status === "idle" ? ev.was : "";
+        render();
+        $("live").textContent = t("pomo.done." + ev.was);
+        if (ev.late <= LATE_ALERT) { flash(); alertUser(ev); }
+        return;
       }
       render();
       return;
@@ -200,66 +223,134 @@
     renderTime();
   }
 
+  function flash() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    card.classList.remove("just-done");
+    void card.offsetWidth;
+    card.classList.add("just-done");
+  }
+  card.addEventListener("animationend", () => card.classList.remove("just-done"));
+
+  // ---------- 誤按可以復原（取代確認框） ----------
+  let undoSnap = null, toastTimer = 0;
+  function hideToast() {
+    clearTimeout(toastTimer);
+    $("toast").hidden = true;
+    undoSnap = null;
+  }
+  // 先記下目前狀態 → 執行 → 跳出「已…・復原」
+  function withUndo(fn, message) {
+    const snap = JSON.stringify({ timer, stats });
+    done = "";
+    fn();
+    save();
+    render();
+    undoSnap = snap;
+    $("toast-text").textContent = message();
+    $("toast").hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 8000);
+  }
+  $("toast-undo").addEventListener("click", () => {
+    if (!undoSnap) return;
+    const snap = JSON.parse(undoSnap);
+    timer = snap.timer;
+    stats = snap.stats;
+    hideToast();
+    save();
+    update();
+    render();
+    $("toggle").focus();
+  });
+
+  // ---------- 操作 ----------
   function act(fn) {
-    note = "";
+    done = "";
     fn();
     save();
     render();
   }
-
-  // ---------- 操作 ----------
   function toggle() {
     unlockAudio();
+    hideToast();
     act(() => {
       if (timer.status === "running") Pomo.pause(timer, Date.now());
       else Pomo.start(timer, Date.now());
     });
     $("live").textContent = $("status").textContent;
   }
-  $("toggle").addEventListener("click", toggle);
-  $("reset").addEventListener("click", () => act(() => Pomo.reset(timer, settings)));
-  $("skip").addEventListener("click", () => {
+  function restart() {
+    if (timer.status === "idle") return;
+    withUndo(() => Pomo.reset(timer, settings), () => t("pomo.toast.reset"));
+  }
+  function skip() {
     unlockAudio();
-    act(() => Pomo.advance(timer, settings, Date.now()));
-    $("live").textContent = phaseName(timer.phase) + " — " + $("status").textContent;
-  });
+    withUndo(() => {
+      const now = Date.now();
+      stats = Pomo.record(stats, Pomo.skip(timer, settings, now), now);
+    }, () => t("pomo.toast.skip", { phase: phaseName(timer.phase) }));
+  }
+  $("toggle").addEventListener("click", toggle);
+  $("reset").addEventListener("click", restart);
+  $("skip").addEventListener("click", skip);
 
-  // 空白鍵：開始／暫停（在按鈕、輸入框上時照原本的行為）
+  // 鍵盤：空白鍵開始／暫停，N 下一段，R 重來（在輸入框裡打字時不算）
   document.addEventListener("keydown", (e) => {
-    if (e.code !== "Space" || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target.closest("input, textarea, select, button, a, label, [contenteditable]")) return;
-    e.preventDefault();
-    toggle();
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (e.code === "Space") {
+      if (e.target.closest("button, a, label")) return;
+      e.preventDefault();
+      toggle();
+    } else if (e.key === "n" || e.key === "N") skip();
+    else if (e.key === "r" || e.key === "R") restart();
   });
 
-  // 手動切換階段
+  // 手動切換階段：還沒開始就直接換；計時中或暫停中換掉，可以復原
   document.querySelectorAll('input[name="phase"]').forEach((r) => r.addEventListener("change", () => {
-    const now = Date.now();
-    const spent = timer.total - Pomo.remaining(timer, now);
-    if (timer.phase === "focus" && timer.status !== "idle" && spent > Pomo.MIN && !confirm(t("pomo.confirm.switch"))) {
-      render();
-      return;
-    }
-    act(() => Pomo.setPhase(timer, settings, r.value));
+    if (r.value === timer.phase) return;
+    if (timer.status === "idle") { hideToast(); act(() => Pomo.setPhase(timer, settings, r.value)); return; }
+    withUndo(() => Pomo.setPhase(timer, settings, r.value), () => t("pomo.toast.switch", { phase: phaseName(timer.phase) }));
   }));
 
-  // 時間設定
+  // ---------- 時間設定 ----------
+  function changeSettings(fn) {
+    fn();
+    if (!Pomo.applySettings(timer, settings)) settingsPending = true;
+    save();
+    render();
+  }
   function setValue(key, v) {
     const [lo, hi] = Pomo.limits[key];
     const n = Math.min(hi, Math.max(lo, Math.round(v)));
-    if (!Number.isFinite(n)) return;
-    settings[key] = n;
-    const applied = key === "every" || Pomo.applySettings(timer, settings);
-    $("set-note").textContent = applied ? "" : t("pomo.set.next");
-    save();
-    const keepNote = $("set-note").textContent;
-    render();
-    $("set-note").textContent = keepNote;
+    if (!Number.isFinite(n) || n === settings[key]) return;
+    changeSettings(() => { settings[key] = n; });
+  }
+  // ＋／−：點一下加減 1，按住會越跑越快
+  function holdRepeat(btn, step) {
+    let loop = 0;
+    const stop = () => { clearTimeout(loop); loop = 0; };
+    btn.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      stop();
+      step();
+      let delay = 420;
+      const next = () => {
+        if (btn.disabled) return stop();
+        step();
+        delay = Math.max(55, delay * 0.78);
+        loop = setTimeout(next, delay);
+      };
+      loop = setTimeout(next, delay);
+    });
+    ["pointerup", "pointerleave", "pointercancel", "blur"].forEach((ev) => btn.addEventListener(ev, stop));
+    btn.addEventListener("click", (e) => { if (e.detail === 0) step(); });   // 鍵盤（Enter／空白鍵）
+    btn.addEventListener("contextmenu", (e) => e.preventDefault());       // 長按不要跳出選單
   }
   document.querySelectorAll(".stepper").forEach((st) => {
     const input = st.querySelector("input");
     const key = input.dataset.key;
-    st.querySelectorAll(".step-btn").forEach((b) => b.addEventListener("click", () => setValue(key, settings[key] + Number(b.dataset.step))));
+    st.querySelectorAll(".step-btn").forEach((b) => holdRepeat(b, () => setValue(key, settings[key] + Number(b.dataset.step))));
     const commit = () => {
       const raw = input.value.replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\D/g, "");
       if (raw) setValue(key, Number(raw));
@@ -277,19 +368,16 @@
       }
     });
   });
-  $("set-default").addEventListener("click", () => {
-    ["focus", "short", "long", "every"].forEach((k) => { settings[k] = Pomo.defaults[k]; });
-    const applied = Pomo.applySettings(timer, settings);
-    save();
-    render();
-    $("set-note").textContent = applied ? "" : t("pomo.set.next");
-  });
+  document.querySelectorAll(".preset").forEach((b) => b.addEventListener("click", () => {
+    changeSettings(() => { settings.focus = Number(b.dataset.focus); settings.short = Number(b.dataset.short); });
+  }));
 
-  // 開關
+  // ---------- 開關 ----------
   $("row-vibrate").hidden = !canVibrate;
   $("row-notify").hidden = !canNotify;
   $("row-wake").hidden = !canWake;
-  $("opt-auto").addEventListener("change", (e) => { settings.auto = e.target.checked; save(); });
+  $("opt-auto-break").addEventListener("change", (e) => { settings.autoBreak = e.target.checked; save(); });
+  $("opt-auto-focus").addEventListener("change", (e) => { settings.autoFocus = e.target.checked; save(); });
   $("opt-vibrate").addEventListener("change", (e) => { settings.vibrate = e.target.checked; save(); if (e.target.checked && canVibrate) navigator.vibrate(120); });
   $("opt-sound").addEventListener("change", (e) => {
     settings.sound = e.target.checked;
@@ -314,16 +402,16 @@
 
   // 今天的紀錄
   $("clear-today").addEventListener("click", () => {
-    if (!confirm(t("pomo.today.confirm"))) return;
-    stats = Pomo.today(null, Date.now());
-    save();
-    render();
+    withUndo(() => { stats = Pomo.today(null, Date.now()); }, () => t("pomo.toast.clear"));
   });
 
   // 回到這個分頁、其他分頁改了狀態、換語言時，重新整理畫面
   document.addEventListener("visibilitychange", () => { if (!document.hidden) update(); render(); });
   window.addEventListener("storage", (e) => { if (e.key === KEY) { load(); render(); } });
-  document.addEventListener("potatokit:langchange", render);
+  document.addEventListener("potatokit:langchange", () => {
+    render();
+    if (!$("toast").hidden) hideToast();
+  });
   // 過了午夜，「今天」要歸零
   setInterval(() => { if (!document.hidden && timer.status !== "running") render(); }, 60000);
 

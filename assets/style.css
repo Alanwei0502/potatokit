@@ -697,6 +697,7 @@ body.drag-active { cursor: grabbing; }
   box-shadow: var(--pop);
   overflow: auto;
 }
+.share-dialog:focus { outline: none; }
 .share-dialog::backdrop { background: rgba(20, 15, 12, 0.6); }
 .share-inner { position: relative; padding: 22px 20px 20px; text-align: center; }
 .share-inner h2 { margin: 0 34px 6px; font-size: 1.15rem; text-wrap: balance; }

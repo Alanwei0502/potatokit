@@ -2,7 +2,9 @@
 // 計時用「結束時間」(endAt) 推算剩餘時間，分頁被節流、重新整理、關掉再開都不會跑掉。
 window.Pomo = (function () {
   const MIN = 60000;
-  const defaults = { focus: 25, short: 5, long: 15, every: 4, auto: false, sound: true, vibrate: true, notify: false, wake: false };
+  const defaults = { focus: 25, short: 5, long: 15, every: 4, autoBreak: true, autoFocus: false, sound: true, vibrate: true, notify: false, wake: false };
+  // 常用組合（專注／短休息）
+  const presets = [{ focus: 25, short: 5 }, { focus: 50, short: 10 }];
   const limits = { focus: [1, 90], short: [1, 30], long: [1, 60], every: [2, 8] };
 
   const pad = (n) => String(n).padStart(2, "0");
@@ -16,7 +18,9 @@ window.Pomo = (function () {
         const v = Math.round(Number(s[k]));
         if (Number.isFinite(v)) out[k] = Math.min(limits[k][1], Math.max(limits[k][0], v));
       });
-      ["auto", "sound", "vibrate", "notify", "wake"].forEach((k) => { if (typeof s[k] === "boolean") out[k] = s[k]; });
+      // 舊版只有一個「自動開始」：沿用到兩個開關
+      if (typeof s.auto === "boolean" && typeof s.autoBreak !== "boolean") { out.autoBreak = s.auto; out.autoFocus = s.auto; }
+      ["autoBreak", "autoFocus", "sound", "vibrate", "notify", "wake"].forEach((k) => { if (typeof s[k] === "boolean") out[k] = s[k]; });
     }
     return out;
   }
@@ -54,27 +58,36 @@ window.Pomo = (function () {
   }
   const reset = (tm, s) => setPhase(tm, s, tm.phase);
 
-  // 這一段結束（自然結束或跳過），換到下一段；開了「自動開始」就從 at 接著跑
-  function advance(tm, s, at) {
+  // 這一段結束，換到下一段；有開「自動開始」就從 at 接著跑。
+  // natural：時間到自然結束才算完成一個番茄；提早跳過的不算，也不推進這一輪
+  function advance(tm, s, at, natural) {
     const was = tm.phase, total = tm.total;
     let next;
     if (was === "focus") {
-      tm.round += 1;
+      if (natural) tm.round += 1;
       next = tm.round >= s.every ? "long" : "short";
     } else {
       if (was === "long") tm.round = 0;
       next = "focus";
     }
     setPhase(tm, s, next);
-    if (s.auto) start(tm, at);
-    return { was, total, next, at };
+    if (next === "focus" ? s.autoFocus : s.autoBreak) start(tm, at);
+    return { was, total, next, at, natural: !!natural, spent: total };
+  }
+
+  // 手動跳到下一段：記下實際做了多久（今天的專注分鐘照實算）
+  function skip(tm, s, now) {
+    const spent = tm.total - remaining(tm, now);
+    const ev = advance(tm, s, now, false);
+    ev.spent = spent;
+    return ev;
   }
 
   // 時間到了就結束這一段。離開很久回來時，最多只結算原本在跑的那一段，
   // 下一段如果也早就「跑完」了，就停在下一段的開頭，不憑空多算番茄。
   function tick(tm, s, now) {
     if (tm.status !== "running" || now < tm.endAt) return null;
-    const ev = advance(tm, s, tm.endAt);
+    const ev = advance(tm, s, tm.endAt, true);
     if (tm.status === "running" && now >= tm.endAt) reset(tm, s);
     ev.late = now - ev.at;
     return ev;
@@ -91,7 +104,10 @@ window.Pomo = (function () {
   function today(stats, now) { return stats && stats.day === dayKey(now) ? stats : freshStats(now); }
   function record(stats, ev, now) {
     const st = today(stats, now);
-    if (ev.was === "focus" && dayKey(ev.at) === st.day) { st.count += 1; st.ms += ev.total; }
+    if (ev.was === "focus" && dayKey(ev.at) === st.day) {
+      if (ev.natural) st.count += 1;
+      st.ms += Math.max(0, ev.spent);
+    }
     return st;
   }
 
@@ -100,5 +116,5 @@ window.Pomo = (function () {
     return `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`;
   }
 
-  return { MIN, defaults, limits, clampSettings, fresh, validTimer, remaining, start, pause, setPhase, reset, advance, tick, applySettings, today, record, dayKey, mmss };
+  return { MIN, defaults, presets, limits, clampSettings, fresh, validTimer, remaining, start, pause, setPhase, reset, advance, skip, tick, applySettings, today, record, dayKey, mmss };
 })();

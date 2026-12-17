@@ -64,9 +64,11 @@
           <div class="rounds" id="rounds" role="img"></div>
 
           <div class="controls">
-            <button type="button" class="btn btn-ghost ctl-side" id="reset" data-i18n="pomo.reset">重來</button>
-            <button type="button" class="btn ctl-main" id="toggle" data-i18n="pomo.start">開始</button>
-            <button type="button" class="btn btn-ghost ctl-side" id="skip" data-i18n="pomo.skip">跳過</button>
+            <button type="button" class="btn ctl-main" id="toggle">開始專注</button>
+            <div class="ctl-row">
+              <button type="button" class="btn btn-ghost" id="reset"><span aria-hidden="true">↺ </span><span data-i18n="pomo.reset">重來</span></button>
+              <button type="button" class="btn btn-ghost" id="skip"><span id="skip-label">跳到休息</span><span aria-hidden="true"> ⏭</span></button>
+            </div>
           </div>
           <p class="kbd-hint hint" data-i18n="pomo.kbd">鍵盤：空白鍵開始／暫停。</p>
           <p class="visually-hidden" id="live" aria-live="polite"></p>
@@ -87,6 +89,11 @@
 
       <section class="card settings">
         <h2 data-i18n="pomo.settings">設定</h2>
+        <h3 class="set-sub" data-i18n="pomo.set.time">時間</h3>
+        <div class="presets" role="group" data-i18n-attr="aria-label: pomo.presets" aria-label="常用組合">
+          <button type="button" class="preset" data-focus="25" data-short="5" aria-pressed="false"></button>
+          <button type="button" class="preset" data-focus="50" data-short="10" aria-pressed="false"></button>
+        </div>
         <div class="steppers">
           <div class="field">
             <label for="set-focus" data-i18n="pomo.set.focus">專注（分鐘）</label>
@@ -123,15 +130,20 @@
         </div>
         <p class="note" id="set-note"></p>
 
+        <h3 class="set-sub" data-i18n="pomo.set.flow">自動開始</h3>
         <div class="toggles">
-          <label class="check"><input type="checkbox" id="opt-auto"><span data-i18n="pomo.opt.auto">一段結束後自動開始下一段</span></label>
+          <label class="check"><input type="checkbox" id="opt-auto-break"><span data-i18n="pomo.opt.autoBreak">專注結束後，自動開始休息</span></label>
+          <label class="check"><input type="checkbox" id="opt-auto-focus"><span data-i18n="pomo.opt.autoFocus">休息結束後，自動開始下一個番茄</span></label>
+        </div>
+
+        <h3 class="set-sub" data-i18n="pomo.set.alert">提醒</h3>
+        <div class="toggles">
           <label class="check"><input type="checkbox" id="opt-sound"><span data-i18n="pomo.opt.sound">提示音</span></label>
           <label class="check" id="row-vibrate"><input type="checkbox" id="opt-vibrate"><span data-i18n="pomo.opt.vibrate">震動</span></label>
-          <label class="check" id="row-notify"><input type="checkbox" id="opt-notify"><span data-i18n="pomo.opt.notify">系統通知（切到別的分頁時提醒）</span></label>
+          <label class="check" id="row-notify"><input type="checkbox" id="opt-notify"><span data-i18n="pomo.opt.notify">系統通知（不在這個畫面時提醒）</span></label>
           <label class="check" id="row-wake"><input type="checkbox" id="opt-wake"><span data-i18n="pomo.opt.wake">計時時螢幕不要暗掉</span></label>
         </div>
         <p class="note" id="opt-note" role="alert"></p>
-        <button type="button" class="link-btn" id="set-default" data-i18n="pomo.set.default" hidden>改回 25／5／15 分鐘、4 個番茄</button>
       </section>
     </div>
 
@@ -140,11 +152,17 @@
       <ul class="about-list">
         <li data-i18n="pomo.about.1">番茄工作法：專心做一件事 25 分鐘，休息 5 分鐘；每完成 4 個番茄，休息 15～30 分鐘。</li>
         <li data-i18n="pomo.about.2">計時是用「幾點幾分結束」來算的，重新整理、關掉頁面再打開，時間都不會跑掉。</li>
+        <li data-i18n="pomo.about.5">時間到才算完成一個番茄；提早跳到休息的不算番茄，但做了幾分鐘會算進今天的專注時間。</li>
         <li data-i18n="pomo.about.3">手機鎖定螢幕或切到別的 App 時，瀏覽器可能會暫停，提醒會等你回來才響。想準時被叫，請讓這頁開在前面，並開啟「螢幕不要暗掉」。</li>
         <li data-i18n="pomo.about.4">設定和今天的紀錄只存在這台裝置的瀏覽器裡，不會上傳。</li>
       </ul>
     </section>
   </main>
+
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button type="button" class="toast-undo" id="toast-undo" data-i18n="pomo.undo">復原</button>
+  </div>
 
   <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
 
