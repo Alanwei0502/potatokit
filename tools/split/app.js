@@ -362,9 +362,12 @@
     const rounded = !exact && members.some((m) => Math.abs(r.owed[m] % 100) > 0.001);
     $("m-note").textContent = rounded ? t("split.m.note") : "";
 
-    // 複製／分享用的文字：成員 → 每筆花費（誰先付、誰一起分、每人多少）→ 最少轉帳
+    // 複製／分享用的文字：成員 → 每筆花費（誰付、誰分）→ 每個人 → 最少轉帳
+    // 會貼到聊天室：每行都短，手機上不會被折斷；只有總額和轉帳金額寫「元」
     const sep = t("split.text.sep");
     const names = (ids) => ids.map(memberName).join(sep);
+    const num = (c, ex = true) => fmt(c, ex);
+    const circled = (n) => (n <= 20 ? String.fromCharCode(0x245f + n) : n + ".");   // ①～⑳
     const lines = [
       t("split.text.multi.head", { total: money(r.total, true), n: r.used.length }),
       t("split.text.members", { count: members.length, names: names(members) }),
@@ -377,24 +380,42 @@
       if (!u) return;
       no += 1;
       const x = toExpense(e);
-      const title = expenseTitle(e, i), amount = money(u.amount, true), payer = memberName(e.payer);
+      const head = { no: circled(no), title: expenseTitle(e, i), amount: money(u.amount, true) };
       if (e.method === "items") {
         const parts = members.filter((m) => (x.items[m] || 0) > 0);
         const sub = parts.reduce((a, m) => a + x.items[m], 0);
-        lines.push(t("split.text.item.items", { i: no, title, amount, svc: x.svc ? t("split.text.svc", { pct: x.svc }) : "" }));
-        lines.push(t("split.text.paid.items", {
-          payer,
-          parts: parts.map((m) => t("split.text.part", { name: memberName(m), amount: money(Math.round((x.items[m] * u.amount) / sub), true) })).join(sep),
+        lines.push(t("split.text.item.items", { ...head, svc: x.svc ? t("split.text.svc", { pct: x.svc }) : "" }));
+        lines.push(t("split.text.payer", { payer: memberName(e.payer) }));
+        lines.push(t("split.text.share.items", {
+          parts: parts.map((m) => t("split.text.part", { name: memberName(m), amount: num(Math.round((x.items[m] * u.amount) / sub)) })).join(sep),
         }));
       } else {
         const who = members.filter((m) => e.who[m] !== false);
-        lines.push(t("split.text.item", { i: no, title, amount }));
-        const each = money(Math.round(u.amount / who.length), true);
-        lines.push(who.length === 1 ? t("split.text.paid.one", { payer, name: memberName(who[0]) })
-          : who.length === members.length ? t("split.text.paid.all", { payer, each })
-          : t("split.text.paid.some", { payer, names: names(who), each }));
+        const out = members.filter((m) => e.who[m] === false);
+        const each = num(Math.round(u.amount / who.length));
+        lines.push(t("split.text.item", head));
+        lines.push(t("split.text.payer", { payer: memberName(e.payer) }));
+        // 誰分：全部的人／除了少數幾個／直接列名字，挑短的寫
+        lines.push(who.length === 1
+          ? t(who[0] === e.payer ? "split.text.share.self" : "split.text.share.one", { name: memberName(who[0]) })
+          : !out.length ? t("split.text.share.all", { count: who.length, each })
+          : out.length < who.length ? t("split.text.share.except", { names: names(out), count: who.length, each })
+          : t("split.text.share.some", { names: names(who), each }));
       }
     });
+
+    // 每個人：付了多少、該出多少、還要付或收回多少（該出 = 付了 − 差額，加起來剛好等於總額）
+    const people = members.filter((m) => r.paid[m] || Math.abs(r.owed[m]) > 0.001);
+    if (people.length) {
+      lines.push("", t("split.text.people"));
+      people.forEach((m) => {
+        const n = r.net[m];
+        const result = n > 0 ? t("split.text.result.get", { n: num(n, exact) })
+          : n < 0 ? t("split.text.result.pay", { n: num(-n, exact) }) : t("split.text.result.even");
+        lines.push(t("split.text.person", { name: memberName(m), paid: num(r.paid[m]), owed: num(r.paid[m] - n, exact), result }));
+      });
+    }
+
     lines.push("");
     if (r.transfers.length) {
       lines.push(t("split.text.transfers", { count: r.transfers.length }));
