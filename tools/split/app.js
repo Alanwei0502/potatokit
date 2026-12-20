@@ -362,20 +362,48 @@
     const rounded = !exact && members.some((m) => Math.abs(r.owed[m] % 100) > 0.001);
     $("m-note").textContent = rounded ? t("split.m.note") : "";
 
-    // 複製用的文字
-    const lines = [t("split.text.multi.head", { total: money(r.total, true), n: r.used.length })];
-    if (r.transfers.length) {
-      lines.push(t("split.text.transfers"));
-      r.transfers.forEach((tr) => lines.push(`・${memberName(tr.from)} → ${memberName(tr.to)}：${money(tr.amount, exact)}`));
-    } else {
-      lines.push(t("split.text.even"));
-    }
-    lines.push("", t("split.text.items"));
+    // 複製／分享用的文字：成員 → 每筆花費（誰先付、誰一起分、每人多少）→ 最少轉帳
+    const sep = t("split.text.sep");
+    const names = (ids) => ids.map(memberName).join(sep);
+    const lines = [
+      t("split.text.multi.head", { total: money(r.total, true), n: r.used.length }),
+      t("split.text.members", { count: members.length, names: names(members) }),
+      "",
+      t("split.text.items"),
+    ];
+    let no = 0;
     M().expenses.forEach((e, i) => {
       const u = r.used.find((x) => x.id === e.id);
-      if (u) lines.push(t("split.text.item", { title: expenseTitle(e, i), amount: money(u.amount, true), payer: memberName(e.payer) }));
+      if (!u) return;
+      no += 1;
+      const x = toExpense(e);
+      const title = expenseTitle(e, i), amount = money(u.amount, true), payer = memberName(e.payer);
+      if (e.method === "items") {
+        const parts = members.filter((m) => (x.items[m] || 0) > 0);
+        const sub = parts.reduce((a, m) => a + x.items[m], 0);
+        lines.push(t("split.text.item.items", { i: no, title, amount, svc: x.svc ? t("split.text.svc", { pct: x.svc }) : "" }));
+        lines.push(t("split.text.paid.items", {
+          payer,
+          parts: parts.map((m) => t("split.text.part", { name: memberName(m), amount: money(Math.round((x.items[m] * u.amount) / sub), true) })).join(sep),
+        }));
+      } else {
+        const who = members.filter((m) => e.who[m] !== false);
+        lines.push(t("split.text.item", { i: no, title, amount }));
+        const each = money(Math.round(u.amount / who.length), true);
+        lines.push(who.length === 1 ? t("split.text.paid.one", { payer, name: memberName(who[0]) })
+          : who.length === members.length ? t("split.text.paid.all", { payer, each })
+          : t("split.text.paid.some", { payer, names: names(who), each }));
+      }
     });
-    lines.push(t("split.text.footer"));
+    lines.push("");
+    if (r.transfers.length) {
+      lines.push(t("split.text.transfers", { count: r.transfers.length }));
+      r.transfers.forEach((tr) => lines.push(t("split.text.transfer", { from: memberName(tr.from), to: memberName(tr.to), amount: money(tr.amount, exact) })));
+      if (rounded) lines.push(t("split.text.rounded"));
+    } else {
+      lines.push(t("split.text.settle"), t("split.text.even"));
+    }
+    lines.push("", t("split.text.footer"));
     multiText = lines.join("\n");
     syncSticky();
   }
