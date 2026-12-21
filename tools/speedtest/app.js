@@ -1,6 +1,6 @@
 (function () {
-  const E = window.SpeedEngine;
   const PK = window.PotatoKit;
+  const E = PK.tools.speedEngine;
   const t = PK.t;
   const $ = (id) => document.getElementById(id);
   const HISTORY_KEY = "potatokit.speedtest.history.v1";
@@ -58,7 +58,7 @@
   function setPhase(p) {
     phase = p;
     card.dataset.phase = p;
-    $("phase").textContent = t(`st.phase.${p}`);
+    $("phase").textContent = t(`speedtest.phase.${p}`);
     ["m-ping", "m-jitter", "m-down", "m-up"].forEach((id) => $(id).classList.remove("active"));
     if (p === "ping") { $("m-ping").classList.add("active"); $("m-jitter").classList.add("active"); }
     if (p === "download") $("m-down").classList.add("active");
@@ -66,7 +66,7 @@
   }
 
   function setButton() {
-    go.textContent = running ? t("st.stop") : last ? t("st.again") : t("st.start");
+    go.textContent = running ? t("speedtest.stop") : last ? t("speedtest.again") : t("speedtest.start");
     go.classList.toggle("stop", !!running);
   }
 
@@ -80,8 +80,8 @@
 
   function renderServer() {
     const parts = [];
-    if (colo) parts.push(t("st.server", { colo: coloLabel(colo) }));
-    if (usedBytes) parts.push(t("st.used", { mb: Math.max(1, Math.round(usedBytes / 1e6)) }));
+    if (colo) parts.push(t("speedtest.server", { colo: coloLabel(colo) }));
+    if (usedBytes) parts.push(t("speedtest.used", { mb: Math.max(1, Math.round(usedBytes / 1e6)) }));
     $("server-info").textContent = parts.join(" · ");
   }
 
@@ -99,7 +99,7 @@
       ["big", down >= 100],
     ];
     $("verdict-list").innerHTML = items
-      .map(([k, ok]) => `<li class="${ok ? "ok" : "no"}"><span class="mark">${ok ? "✅" : "➖"}</span><span>${t(`st.v.${k}`)}</span></li>`)
+      .map(([k, ok]) => `<li class="${ok ? "ok" : "no"}"><span class="mark">${ok ? "✅" : "➖"}</span><span>${t(`speedtest.v.${k}`)}</span></li>`)
       .join("");
     $("verdict").hidden = false;
   }
@@ -150,7 +150,7 @@
   async function run() {
     if (!navigator.onLine) {
       setPhase("offline");
-      $("error").textContent = t("st.offline");
+      $("error").textContent = t("speedtest.offline");
       return;
     }
     const ctrl = new AbortController();
@@ -207,7 +207,7 @@
       renderVerdict();
       renderHistory();
       // 給螢幕報讀器一句完整的結果（測試中的跳動數字不播報）
-      $("phase").textContent = `${t("st.phase.done")} ${t("st.announce", { down: fmtSpeed(last.down), up: fmtSpeed(last.up), ping: fmtMs(last.ping) })}`;
+      $("phase").textContent = `${t("speedtest.phase.done")} ${t("speedtest.announce", { down: fmtSpeed(last.down), up: fmtSpeed(last.up), ping: fmtMs(last.ping) })}`;
     } catch (err) {
       setProgress(0);
       if (err && err.name === "AbortError") {
@@ -215,7 +215,7 @@
       } else {
         console.error(err);
         setPhase("idle");
-        $("error").textContent = t("st.error");
+        $("error").textContent = t("speedtest.error");
       }
     } finally {
       keepAwake(false);
@@ -230,14 +230,14 @@
   });
 
   $("clear-history").addEventListener("click", () => {
-    if (!confirm(t("st.clearConfirm"))) return;
+    if (!confirm(t("speedtest.clearConfirm"))) return;
     try { localStorage.removeItem(HISTORY_KEY); } catch (_) {}
     renderHistory();
   });
 
   // 換語言：重畫所有由程式產生的文字
   document.addEventListener("potatokit:langchange", () => {
-    $("phase").textContent = t(`st.phase.${phase}`);
+    $("phase").textContent = t(`speedtest.phase.${phase}`);
     setButton();
     if (last) {
       ["down", "up"].forEach((k) => ($(`v-${k}`).textContent = fmtSpeed(last[k])));

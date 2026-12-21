@@ -289,5 +289,7 @@
     return score;
   }
 
-  root.QR = { encode, numDataCodewords, byteModeBits };
-})(window);
+  const api = { encode, numDataCodewords, byteModeBits };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PotatoKit.tools.qr = api;
+})(typeof window !== "undefined" ? window : globalThis);

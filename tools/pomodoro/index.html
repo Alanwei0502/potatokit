@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title data-i18n="pomo.title">番茄鐘｜PotatoKit 馬鈴薯工具箱</title>
-  <meta name="description" data-i18n-attr="content: pomo.desc" content="番茄工作法計時器：專注、短休息、長休息輪流來，每段時間和幾個番茄後長休息都能自己設定。結束有提示音和通知，記錄今天完成幾個番茄，離線也能用。">
+  <title data-i18n="pomodoro.title">番茄鐘｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: pomodoro.desc" content="番茄工作法計時器：專注、短休息、長休息輪流來，每段時間和幾個番茄後長休息都能自己設定。結束有提示音和通知，記錄今天完成幾個番茄，離線也能用。">
   <meta name="theme-color" content="#2f2c2a">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PotatoKit 馬鈴薯工具箱">
@@ -37,16 +37,16 @@
   </header>
 
   <main>
-    <div class="page-title"><span class="tool-icon">🍅</span><h1 data-i18n="tool.pomodoro.name">番茄鐘</h1></div>
-    <p class="lead" data-i18n="pomo.lead">專心做一段、休息一下，做滿幾個番茄就休息久一點。時間交給馬鈴薯顧，你只管上工。</p>
+    <div class="page-title"><span class="tool-icon" aria-hidden="true">🍅</span><h1 data-i18n="tool.pomodoro.name">番茄鐘</h1></div>
+    <p class="lead" data-i18n="pomodoro.lead">專心做一段、休息一下，做滿幾個番茄就休息久一點。時間交給馬鈴薯顧，你只管上工。</p>
 
     <div class="pomo-layout">
       <div class="pomo-main">
         <section class="card timer-card" id="timer-card" data-phase="focus">
-          <div class="segmented phase-tabs" role="radiogroup" data-i18n-attr="aria-label: pomo.phase" aria-label="階段">
-            <input type="radio" name="phase" id="phase-focus" value="focus" checked><label for="phase-focus" data-i18n="pomo.focus">專注</label>
-            <input type="radio" name="phase" id="phase-short" value="short"><label for="phase-short" data-i18n="pomo.short">短休息</label>
-            <input type="radio" name="phase" id="phase-long" value="long"><label for="phase-long" data-i18n="pomo.long">長休息</label>
+          <div class="segmented phase-tabs" role="radiogroup" data-i18n-attr="aria-label: pomodoro.phase" aria-label="階段">
+            <input type="radio" name="phase" id="phase-focus" value="focus" checked><label for="phase-focus" data-i18n="pomodoro.focus">專注</label>
+            <input type="radio" name="phase" id="phase-short" value="short"><label for="phase-short" data-i18n="pomodoro.short">短休息</label>
+            <input type="radio" name="phase" id="phase-long" value="long"><label for="phase-long" data-i18n="pomodoro.long">長休息</label>
           </div>
 
           <div class="dial">
@@ -57,7 +57,7 @@
             </svg>
             <div class="dial-face">
               <div class="dial-time amount" id="time" role="timer" aria-atomic="true">25:00</div>
-              <div class="dial-status" id="status" data-i18n="pomo.status.idle">準備好了</div>
+              <div class="dial-status" id="status" data-i18n="pomodoro.status.idle">準備好了</div>
             </div>
           </div>
 
@@ -66,95 +66,95 @@
           <div class="controls">
             <button type="button" class="btn ctl-main" id="toggle">開始專注</button>
             <div class="ctl-row">
-              <button type="button" class="btn btn-ghost" id="reset"><span aria-hidden="true">↺ </span><span data-i18n="pomo.reset">重來</span></button>
+              <button type="button" class="btn btn-ghost" id="reset"><span aria-hidden="true">↺ </span><span data-i18n="pomodoro.reset">重來</span></button>
               <button type="button" class="btn btn-ghost" id="skip"><span id="skip-label">跳到休息</span><span aria-hidden="true"> ⏭</span></button>
             </div>
           </div>
-          <p class="kbd-hint hint" data-i18n="pomo.kbd">鍵盤：空白鍵開始／暫停。</p>
+          <p class="kbd-hint hint" data-i18n="pomodoro.kbd">鍵盤：空白鍵開始／暫停。</p>
           <p class="visually-hidden" id="live" aria-live="polite"></p>
         </section>
 
         <section class="card today">
           <div class="today-head">
-            <h2 data-i18n="pomo.today">今天</h2>
-            <button type="button" class="link-btn" id="clear-today" data-i18n="pomo.today.clear" hidden>清除今天的紀錄</button>
+            <h2 data-i18n="pomodoro.today">今天</h2>
+            <button type="button" class="link-btn" id="clear-today" data-i18n="pomodoro.today.clear" hidden>清除今天的紀錄</button>
           </div>
           <div class="today-stats">
-            <div><b class="amount" id="today-count">0</b><span data-i18n="pomo.today.count">個番茄</span></div>
-            <div><b class="amount" id="today-min">0</b><span data-i18n="pomo.today.min">分鐘專注</span></div>
+            <div><b class="amount" id="today-count">0</b><span data-i18n="pomodoro.today.count">個番茄</span></div>
+            <div><b class="amount" id="today-min">0</b><span data-i18n="pomodoro.today.min">分鐘專注</span></div>
           </div>
           <p class="tomatoes" id="tomatoes" aria-hidden="true"></p>
         </section>
       </div>
 
       <section class="card settings">
-        <h2 data-i18n="pomo.settings">設定</h2>
-        <h3 class="set-sub" data-i18n="pomo.set.time">時間</h3>
-        <div class="presets" role="group" data-i18n-attr="aria-label: pomo.presets" aria-label="常用組合">
+        <h2 data-i18n="pomodoro.settings">設定</h2>
+        <h3 class="set-sub" data-i18n="pomodoro.set.time">時間</h3>
+        <div class="presets" role="group" data-i18n-attr="aria-label: pomodoro.presets" aria-label="常用組合">
           <button type="button" class="preset" data-focus="25" data-short="5" aria-pressed="false"></button>
           <button type="button" class="preset" data-focus="50" data-short="10" aria-pressed="false"></button>
         </div>
         <div class="steppers">
           <div class="field">
-            <label for="set-focus" data-i18n="pomo.set.focus">專注（分鐘）</label>
+            <label for="set-focus" data-i18n="pomodoro.set.focus">專注（分鐘）</label>
             <div class="stepper" data-for="set-focus">
-              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomo.minus" aria-label="減少">−</button>
+              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomodoro.minus" aria-label="減少">−</button>
               <input type="text" id="set-focus" inputmode="numeric" enterkeyhint="done" data-min="1" data-max="90" data-key="focus">
-              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomo.plus" aria-label="增加">＋</button>
+              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomodoro.plus" aria-label="增加">＋</button>
             </div>
           </div>
           <div class="field">
-            <label for="set-short" data-i18n="pomo.set.short">短休息（分鐘）</label>
+            <label for="set-short" data-i18n="pomodoro.set.short">短休息（分鐘）</label>
             <div class="stepper" data-for="set-short">
-              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomo.minus" aria-label="減少">−</button>
+              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomodoro.minus" aria-label="減少">−</button>
               <input type="text" id="set-short" inputmode="numeric" enterkeyhint="done" data-min="1" data-max="30" data-key="short">
-              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomo.plus" aria-label="增加">＋</button>
+              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomodoro.plus" aria-label="增加">＋</button>
             </div>
           </div>
           <div class="field">
-            <label for="set-long" data-i18n="pomo.set.long">長休息（分鐘）</label>
+            <label for="set-long" data-i18n="pomodoro.set.long">長休息（分鐘）</label>
             <div class="stepper" data-for="set-long">
-              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomo.minus" aria-label="減少">−</button>
+              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomodoro.minus" aria-label="減少">−</button>
               <input type="text" id="set-long" inputmode="numeric" enterkeyhint="done" data-min="1" data-max="60" data-key="long">
-              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomo.plus" aria-label="增加">＋</button>
+              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomodoro.plus" aria-label="增加">＋</button>
             </div>
           </div>
           <div class="field">
-            <label for="set-every" data-i18n="pomo.set.every">幾個番茄後長休息</label>
+            <label for="set-every" data-i18n="pomodoro.set.every">幾個番茄後長休息</label>
             <div class="stepper" data-for="set-every">
-              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomo.minus" aria-label="減少">−</button>
+              <button type="button" class="step-btn" data-step="-1" data-i18n-attr="aria-label: pomodoro.minus" aria-label="減少">−</button>
               <input type="text" id="set-every" inputmode="numeric" enterkeyhint="done" data-min="2" data-max="8" data-key="every">
-              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomo.plus" aria-label="增加">＋</button>
+              <button type="button" class="step-btn" data-step="1" data-i18n-attr="aria-label: pomodoro.plus" aria-label="增加">＋</button>
             </div>
           </div>
         </div>
         <p class="note" id="set-note"></p>
 
-        <h3 class="set-sub" data-i18n="pomo.set.flow">自動開始</h3>
+        <h3 class="set-sub" data-i18n="pomodoro.set.flow">自動開始</h3>
         <div class="toggles">
-          <label class="check"><input type="checkbox" id="opt-auto-break"><span data-i18n="pomo.opt.autoBreak">專注結束後，自動開始休息</span></label>
-          <label class="check"><input type="checkbox" id="opt-auto-focus"><span data-i18n="pomo.opt.autoFocus">休息結束後，自動開始下一個番茄</span></label>
+          <label class="check"><input type="checkbox" id="opt-auto-break"><span data-i18n="pomodoro.opt.autoBreak">專注結束後，自動開始休息</span></label>
+          <label class="check"><input type="checkbox" id="opt-auto-focus"><span data-i18n="pomodoro.opt.autoFocus">休息結束後，自動開始下一個番茄</span></label>
         </div>
 
-        <h3 class="set-sub" data-i18n="pomo.set.alert">提醒</h3>
+        <h3 class="set-sub" data-i18n="pomodoro.set.alert">提醒</h3>
         <div class="toggles">
-          <label class="check"><input type="checkbox" id="opt-sound"><span data-i18n="pomo.opt.sound">提示音</span></label>
-          <label class="check" id="row-vibrate"><input type="checkbox" id="opt-vibrate"><span data-i18n="pomo.opt.vibrate">震動</span></label>
-          <label class="check" id="row-notify"><input type="checkbox" id="opt-notify"><span data-i18n="pomo.opt.notify">系統通知（不在這個畫面時提醒）</span></label>
-          <label class="check" id="row-wake"><input type="checkbox" id="opt-wake"><span data-i18n="pomo.opt.wake">計時時螢幕不要暗掉</span></label>
+          <label class="check"><input type="checkbox" id="opt-sound"><span data-i18n="pomodoro.opt.sound">提示音</span></label>
+          <label class="check" id="row-vibrate"><input type="checkbox" id="opt-vibrate"><span data-i18n="pomodoro.opt.vibrate">震動</span></label>
+          <label class="check" id="row-notify"><input type="checkbox" id="opt-notify"><span data-i18n="pomodoro.opt.notify">系統通知（不在這個畫面時提醒）</span></label>
+          <label class="check" id="row-wake"><input type="checkbox" id="opt-wake"><span data-i18n="pomodoro.opt.wake">計時時螢幕不要暗掉</span></label>
         </div>
         <p class="note" id="opt-note" role="alert"></p>
       </section>
     </div>
 
     <section class="card about">
-      <h2 data-i18n="pomo.about">小提醒</h2>
+      <h2 data-i18n="pomodoro.about">小提醒</h2>
       <ul class="about-list">
-        <li data-i18n="pomo.about.1">番茄工作法：專心做一件事一段時間，再休息一下；做滿幾個番茄後，休息久一點。常見的設定是專注 25 分鐘、休息 5 分鐘、每 4 個番茄長休息一次，都可以在設定裡調整。</li>
-        <li data-i18n="pomo.about.2">計時是用「幾點幾分結束」來算的，重新整理、關掉頁面再打開，時間都不會跑掉。</li>
-        <li data-i18n="pomo.about.5">時間到才算完成一個番茄；提早跳到休息的不算番茄，但做了幾分鐘會算進今天的專注時間。</li>
-        <li data-i18n="pomo.about.3">手機鎖定螢幕或切到別的 App 時，瀏覽器可能會暫停，提醒會等你回來才響。想準時被叫，請讓這頁開在前面，並開啟「螢幕不要暗掉」。</li>
-        <li data-i18n="pomo.about.4">設定和今天的紀錄只存在這台裝置的瀏覽器裡，不會上傳。</li>
+        <li data-i18n="pomodoro.about.1">番茄工作法：專心做一件事一段時間，再休息一下；做滿幾個番茄後，休息久一點。常見的設定是專注 25 分鐘、休息 5 分鐘、每 4 個番茄長休息一次，都可以在設定裡調整。</li>
+        <li data-i18n="pomodoro.about.2">計時是用「幾點幾分結束」來算的，重新整理、關掉頁面再打開，時間都不會跑掉。</li>
+        <li data-i18n="pomodoro.about.5">時間到才算完成一個番茄；提早跳到休息的不算番茄，但做了幾分鐘會算進今天的專注時間。</li>
+        <li data-i18n="pomodoro.about.3">手機鎖定螢幕或切到別的 App 時，瀏覽器可能會暫停，提醒會等你回來才響。想準時被叫，請讓這頁開在前面，並開啟「螢幕不要暗掉」。</li>
+        <li data-i18n="pomodoro.about.4">設定和今天的紀錄只存在這台裝置的瀏覽器裡，不會上傳。</li>
       </ul>
     </section>
   </main>

@@ -1,0 +1,5 @@
+#!/bin/sh
+# 啟用方式（只要一次）：git config core.hooksPath .githooks
+# commit 前跑測試與一致性檢查；忘了改 sw.js 的 VERSION 會擋下來。
+node --test >/dev/null 2>&1 || { echo "✗ 測試沒過，執行 node --test 看詳情"; exit 1; }
+exec node scripts/check.mjs

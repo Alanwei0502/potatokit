@@ -7,7 +7,7 @@
    * @param {number} kwh 本期總度數
    * @param {number} months 計費月數（每月抄表 = 1，兩個月抄表 = 2）
    * @param {"summer"|"nonSummer"} season
-   * @param {object} rates TAIPOWER_RATES
+   * @param {object} rates 費率（rates.js）
    * @returns {{total:number, rows:Array}}
    */
   function calcSeason(kwh, months, season, rates) {
@@ -19,7 +19,7 @@
       const price = t[season];
       const cost = used * price;
       total += cost;
-      const row = { label: t.label, from: prev, to: cap, used, price, cost };
+      const row = { from: prev, to: cap, used, price, cost };
       prev = cap;
       return row;
     });
@@ -74,5 +74,5 @@
 
   const api = { calcSeason, countSeasonDays, calculate, isSummerDay };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
-  else root.ElectricityCalc = api;
+  else root.PotatoKit.tools.electricityCalc = api;
 })(typeof window !== "undefined" ? window : globalThis);

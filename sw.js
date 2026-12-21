@@ -1,6 +1,6 @@
 // PotatoKit Service Worker：預先快取所有檔案，離線也能開。
 // 每次修改網站內容後，把 VERSION 加 1，手機上的 App 才會抓到新版。
-const VERSION = "v30";
+const VERSION = "v31";
 const CACHE = `potatokit-${VERSION}`;
 
 // 路徑相對於 sw.js 所在位置（網站根目錄），在 GitHub Pages 子路徑下也能用
@@ -9,6 +9,7 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "assets/style.css",
+  "assets/home.css",
   "assets/pwa.js",
   "assets/home.js",
   "assets/core.js",
@@ -21,6 +22,7 @@ const PRECACHE = [
   "assets/icons/apple-touch-icon.png",
   "tools/electricity/",
   "tools/electricity/index.html",
+  "tools/electricity/electricity.css",
   "tools/electricity/rates.js",
   "tools/electricity/calc.js",
   "tools/electricity/i18n.js",
@@ -83,10 +85,11 @@ self.addEventListener("message", (event) => {
   }
 });
 
-// 點通知（番茄鐘）：回到已開著的頁面，沒有就打開番茄鐘
+// 點通知：回到發通知的那一頁（通知的 data.url），已經開著就切過去，沒有就打開
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = new URL("tools/pomodoro/", self.registration.scope).href;
+  const data = event.notification.data || {};
+  const target = new URL(data.url || "./", self.registration.scope).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       const open = list.find((c) => c.url.startsWith(target)) || list[0];
@@ -114,7 +117,8 @@ self.addEventListener("fetch", (event) => {
         return cached;
       }
       const res = await network;
-      return res || new Response("離線中，且尚未快取這個頁面。", {
+      // Service Worker 不知道使用者選的語言，兩種都寫
+      return res || new Response("離線中，且尚未快取這個頁面。\nYou're offline, and this page hasn't been saved for offline use yet.", {
         status: 503,
         headers: { "Content-Type": "text/plain; charset=utf-8" },
       });

@@ -120,5 +120,7 @@
     return c;
   }
 
-  root.QRRender = { toSVG, toCanvas, MARGIN };
-})(window);
+  const api = { toSVG, toCanvas, MARGIN };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PotatoKit.tools.qrRender = api;
+})(typeof window !== "undefined" ? window : globalThis);

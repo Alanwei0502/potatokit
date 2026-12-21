@@ -91,6 +91,7 @@
     return out;
   }
 
-  root.Split = { parse, simple, settle, minTransfers };
-  if (typeof module !== "undefined") module.exports = root.Split;
+  const api = { parse, simple, settle, minTransfers };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PotatoKit.tools.split = api;
 })(typeof window !== "undefined" ? window : globalThis);

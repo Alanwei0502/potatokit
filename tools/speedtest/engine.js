@@ -165,5 +165,7 @@
     });
   }
 
-  root.SpeedEngine = { measureLatency, measureDownload, measureUpload, toMbps };
-})(window);
+  const api = { measureLatency, measureDownload, measureUpload, toMbps };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PotatoKit.tools.speedEngine = api;
+})(typeof window !== "undefined" ? window : globalThis);

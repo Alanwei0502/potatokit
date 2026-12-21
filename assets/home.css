@@ -1,0 +1,240 @@
+/* 首頁專用：主視覺、工具卡片（展開／收合、拖曳排序）、安裝提示、分享給朋友 */
+
+/* ---------- 首頁主視覺 ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px 28px;
+  margin: 4px 0 36px;
+}
+.hero .mascot {
+  width: 180px;
+  height: auto;
+  transform: rotate(-4deg);
+  filter: drop-shadow(5px 6px 0 rgba(36, 28, 23, 0.18));
+}
+/* 深色底上黑色描邊會消失，加一圈淡淡的光暈把角色分出來 */
+[data-theme="dark"] .hero .mascot { filter: drop-shadow(0 0 1px rgba(255, 246, 230, 0.7)) drop-shadow(5px 6px 0 rgba(0, 0, 0, 0.35)); }
+.hero h1 { font-size: 2.6rem; margin: 0; line-height: 1.1; }
+.hero h1 .kit { color: var(--hat); -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+.hero .subtitle {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--muted);
+  margin: 2px 0 14px;
+}
+.hero p { margin: 0; color: var(--muted); }
+
+/* 漫畫對話框 */
+.bubble {
+  position: relative;
+  display: inline-block;
+  background: var(--surface);
+  border: var(--stroke) solid var(--outline);
+  border-radius: 16px;
+  box-shadow: var(--pop-sm);
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.bubble::before {               /* 對話框尾巴（描邊） */
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 9px solid transparent;
+  border-right: 14px solid var(--outline);
+  border-left: 0;
+}
+.bubble::after {                /* 對話框尾巴（填色） */
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right: 10px solid var(--surface);
+  border-left: 0;
+}
+@media (max-width: 560px) {
+  .hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .hero .mascot { width: 150px; }
+  .hero h1 { font-size: 2.2rem; }
+  .bubble::before { left: 50%; top: -14px; transform: translateX(-50%); border: 9px solid transparent; border-bottom: 14px solid var(--outline); border-top: 0; }
+  .bubble::after { left: 50%; top: -9px; transform: translateX(-50%); border: 6px solid transparent; border-bottom: 10px solid var(--surface); border-top: 0; }
+}
+
+/* ---------- 工具卡片 ---------- */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px 22px;
+  align-items: start;            /* 展開一張時，同一列的其他卡片不會被撐高 */
+  position: relative;            /* 拖曳排序用 offsetLeft/Top 算排版位置 */
+}
+/* 工具卡片：收合只看圖示＋名稱；點卡片任何地方展開說明，按「開工」才進入工具 */
+.tool-card {
+  position: relative;
+  background: var(--surface);
+  border: var(--stroke) solid var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--pop);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+@media (hover: hover) { .tool-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--shadow-color); } }
+.tool-card h3 { margin: 0; font-size: 1.15rem; }
+.tool-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 80px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tool-head:focus-visible { outline-offset: -4px; }
+.tool-name { flex: 1; min-width: 0; }
+.chev {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0 4px 4px 0;
+  border-right: 3px solid var(--muted);
+  border-bottom: 3px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+.tool-card.open .chev { transform: translateY(4px) rotate(-135deg); }
+/* 用 grid 的 0fr → 1fr 做出平滑的高度展開 */
+.tool-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.22s ease; }
+.tool-card.open .tool-more { grid-template-rows: 1fr; }
+.tool-more-inner { min-height: 0; overflow: hidden; }
+.tool-more-body { display: flex; flex-direction: column; padding: 0 18px 18px; }
+.tool-more p { margin: 0 0 14px; color: var(--muted); font-size: 0.92rem; }
+.tool-card .tag {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--hat);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: var(--pop-sm);
+  text-decoration: none;
+}
+.tool-card .tag::after { content: "→"; margin-left: 6px; }
+@media (hover: hover) { .tool-card .tag:hover { background: var(--hat-deep); } }
+.tool-card .tag:active { transform: translate(2px, 2px); box-shadow: none; }
+.tool-card.placeholder {
+  border-style: dashed;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+}
+@media (hover: hover) { .tool-card.placeholder:hover { transform: none; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .tool-more, .chev { transition: none; } }
+/* 平板以上：空間夠，卡片固定展開（不能收合）、同一列等高、「開工」貼齊卡片底部 */
+@media (min-width: 760px) {
+  .tool-grid { align-items: stretch; }
+  .tool-card { display: flex; flex-direction: column; cursor: default; }
+  .tool-head { cursor: default; padding-bottom: 8px; min-height: 72px; }
+  .chev { display: none; }
+  .tool-card .tool-more { flex: 1; grid-template-rows: 1fr; transition: none; }
+  .tool-more-body { height: 100%; }
+  .tool-more p { flex: 1; }
+}
+@media (min-width: 760px) and (hover: hover) {
+  .tool-card:hover { transform: none; box-shadow: var(--pop); }   /* 卡片本身不能按，就不要浮起來 */
+}
+.placeholder .tool-icon { background: var(--surface); box-shadow: none; border-style: dashed; border-color: var(--muted); }
+
+/* ---------- 安裝 App 提示 ---------- */
+.install {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--accent-soft);
+}
+.install[hidden] { display: none; }
+.install strong { font-family: var(--font-display); font-weight: 900; }
+.install p { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 560px) {
+  /* 安裝提示改成上下排列 */
+  .install { flex-direction: column; align-items: stretch; text-align: left; }
+  .install .btn { align-self: flex-start; }
+}
+
+/* ---------- 首頁：小工具標題列＋拖曳排序 ---------- */
+.tool-bar { margin: 0 0 14px; }
+.tool-bar h2 { margin: 0; }
+.tool-bar .hint { margin: 2px 0 0; }
+.tool-card { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.tool-card.pressing { transform: scale(0.98); transition: transform 0.35s ease-out; }
+.tool-card.dragging {
+  z-index: 30;
+  cursor: grabbing;
+  box-shadow: 10px 12px 0 var(--shadow-color);
+  transition: none;
+  outline: 3px solid var(--hat);
+  outline-offset: 2px;
+}
+.tool-card.dropping { transition: transform 0.2s ease-out; }
+body.drag-active { cursor: grabbing; }
+
+/* ---------- 首頁：分享給朋友 ---------- */
+.share-btn { margin-top: 16px; }
+@media (max-width: 560px) { .share-btn { margin-top: 14px; } }
+.share-dialog {
+  width: min(calc(100% - 32px), 400px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: var(--stroke) solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--pop);
+  overflow: auto;
+}
+.share-dialog:focus { outline: none; }
+.share-dialog::backdrop { background: rgba(20, 15, 12, 0.6); }
+.share-inner { position: relative; padding: 22px 20px 20px; text-align: center; }
+.share-inner h2 { margin: 0 34px 6px; font-size: 1.15rem; text-wrap: balance; }
+.share-lead { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+.icon-close {
+  position: absolute; top: 8px; right: 8px;
+  width: 44px; height: 44px;
+  border: 0; border-radius: 12px; background: none;
+  color: var(--muted); font: 700 1.6rem/1 var(--font-display); cursor: pointer;
+}
+@media (hover: hover) { .icon-close:hover { color: var(--text); } }
+.share-qr {
+  width: min(220px, 70vw);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  padding: 6px;
+  border: 2.5px solid var(--outline);
+  border-radius: 14px;
+  background: #fff;
+}
+.share-qr svg { display: block; width: 100%; height: 100%; }
+.share-url { margin: 12px 0 16px; font-size: 0.85rem; color: var(--muted); word-break: break-all; }
+.share-actions { display: grid; gap: 10px; }
+.share-actions .btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding-left: 10px; padding-right: 10px; }
+.share-actions .btn[hidden] { display: none; }

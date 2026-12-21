@@ -1,5 +1,6 @@
 (function () {
   const PK = window.PotatoKit;
+  const Split = PK.tools.split;
   const t = PK.t;
   const $ = (id) => document.getElementById(id);
   const KEY = "potatokit.split.v1";

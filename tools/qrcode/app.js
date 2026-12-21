@@ -1,5 +1,6 @@
 (function () {
   const PK = window.PotatoKit;
+  const { qr: QR, qrRender: QRRender } = PK.tools;
   const t = PK.t;
   const $ = (id) => document.getElementById(id);
   const SETTINGS_KEY = "potatokit.qrcode.v1"; // 只存外觀設定，不存內容（Wi‑Fi 密碼等）
@@ -65,7 +66,7 @@
   }
 
   function caption() {
-    if (radio("type") === "wifi" && $("wifi-ssid").value) return t("qr.wifi.caption", { ssid: $("wifi-ssid").value });
+    if (radio("type") === "wifi" && $("wifi-ssid").value) return t("qrcode.wifi.caption", { ssid: $("wifi-ssid").value });
     return "";
   }
 
@@ -79,8 +80,8 @@
     const fg = luminance($("fg").value);
     const bg = $("transparent").checked ? 1 : luminance($("bg").value);
     const ratio = (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
-    if (fg > bg && ratio >= 1.5) return t("qr.warn.inverted");
-    if (ratio < 3) return t("qr.warn.contrast");
+    if (fg > bg && ratio >= 1.5) return t("qrcode.warn.inverted");
+    if (ratio < 3) return t("qrcode.warn.contrast");
     return "";
   }
 
@@ -106,13 +107,13 @@
     const wantEcl = logo ? "H" : radio("ecl");
     document.querySelectorAll('input[name="ecl"]').forEach((r) => (r.disabled = !!logo));
     if (logo) setRadio("ecl", "H");
-    $("ecl-hint").textContent = logo ? t("qr.ecl.locked") : t("qr.ecl.hint");
+    $("ecl-hint").textContent = logo ? t("qrcode.ecl.locked") : t("qrcode.ecl.hint");
     $("color-warn").textContent = colorWarning();
     $("print-caption").textContent = caption();
 
     const bytes = new TextEncoder().encode(text).length;
     const max = Math.floor((QR.numDataCodewords(40, wantEcl) * 8 - QR.byteModeBits(40, 0)) / 8);
-    $("text-count").textContent = radio("type") === "text" && bytes ? t("qr.text.count", { bytes: bytes.toLocaleString(PK.locale()), max: max.toLocaleString(PK.locale()) }) : "";
+    $("text-count").textContent = radio("type") === "text" && bytes ? t("qrcode.text.count", { bytes: bytes.toLocaleString(PK.locale()), max: max.toLocaleString(PK.locale()) }) : "";
     $("qr-error").textContent = "";
     $("qr-check").textContent = "";
     $("qr-check").className = "qr-check";
@@ -133,7 +134,7 @@
       $("qr-svg").hidden = true;
       $("qr-empty").hidden = false;
       $("qr-info").textContent = "";
-      $("qr-error").textContent = err.code === "TOO_LONG" ? t("qr.tooLong", { max: err.maxBytes.toLocaleString(PK.locale()) }) : String(err);
+      $("qr-error").textContent = err.code === "TOO_LONG" ? t("qrcode.tooLong", { max: err.maxBytes.toLocaleString(PK.locale()) }) : String(err);
       setActions(false);
       return;
     }
@@ -142,9 +143,9 @@
     $("qr-svg").innerHTML = QRRender.toSVG(q, o);
     $("qr-svg").hidden = false;
     $("qr-empty").hidden = true;
-    let info = t("qr.info", { v: q.version, n: q.size, ecl: q.ecl });
-    if (q.ecl !== wantEcl) info += t("qr.info.boost", { from: wantEcl });
-    if (q.version >= 15) info += " " + t("qr.dense");
+    let info = t("qrcode.info", { v: q.version, n: q.size, ecl: q.ecl });
+    if (q.ecl !== wantEcl) info += t("qrcode.info.boost", { from: wantEcl });
+    if (q.version >= 15) info += " " + t("qrcode.dense");
     $("qr-info").textContent = info;
     setActions(true);
 
@@ -158,7 +159,7 @@
           const found = await detector.detect(canvas);
           if (snapshot !== current) return;
           const ok = found.some((b) => b.rawValue === snapshot.text);
-          $("qr-check").textContent = t(ok ? "qr.check.ok" : "qr.check.bad");
+          $("qr-check").textContent = t(ok ? "qrcode.check.ok" : "qrcode.check.bad");
           $("qr-check").className = `qr-check ${ok ? "ok" : "bad"}`;
         } catch (_) { /* 掃描器失敗就不顯示 */ }
       }, 300);
@@ -201,8 +202,8 @@
         // Safari 需要在點擊當下就呼叫 write，所以傳 Promise 進去
         await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob() })]);
         const btn = $("copy");
-        btn.textContent = t("qr.copied");
-        setTimeout(() => (btn.textContent = t("qr.copy")), 1500);
+        btn.textContent = t("qrcode.copied");
+        setTimeout(() => (btn.textContent = t("qrcode.copy")), 1500);
       } catch (_) { /* 使用者拒絕或不支援 */ }
     });
   }
@@ -245,7 +246,7 @@
         };
         small.src = src;
       };
-      img.onerror = () => alert(t("qr.logo.error"));
+      img.onerror = () => alert(t("qrcode.logo.error"));
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
@@ -269,7 +270,7 @@
   $("pass-toggle").addEventListener("click", () => {
     const show = $("wifi-pass").type === "password";
     $("wifi-pass").type = show ? "text" : "password";
-    $("pass-toggle").textContent = t(show ? "qr.wifi.hide" : "qr.wifi.show");
+    $("pass-toggle").textContent = t(show ? "qrcode.wifi.hide" : "qrcode.wifi.show");
     $("pass-toggle").setAttribute("aria-pressed", String(show));
   });
   $("wifi-sec").addEventListener("change", () => {
@@ -299,7 +300,7 @@
   });
 
   document.addEventListener("potatokit:langchange", () => {
-    $("pass-toggle").textContent = t($("wifi-pass").type === "password" ? "qr.wifi.show" : "qr.wifi.hide");
+    $("pass-toggle").textContent = t($("wifi-pass").type === "password" ? "qrcode.wifi.show" : "qrcode.wifi.hide");
     render();
   });
 

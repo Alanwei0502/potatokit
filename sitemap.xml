@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 新增工具時加一筆；node scripts/check.mjs 會檢查有沒有漏 -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://alanwei0502.github.io/potatokit/</loc></url>
+  <url><loc>https://alanwei0502.github.io/potatokit/tools/split/</loc></url>
+  <url><loc>https://alanwei0502.github.io/potatokit/tools/electricity/</loc></url>
+  <url><loc>https://alanwei0502.github.io/potatokit/tools/speedtest/</loc></url>
+  <url><loc>https://alanwei0502.github.io/potatokit/tools/image-compress/</loc></url>
+  <url><loc>https://alanwei0502.github.io/potatokit/tools/qrcode/</loc></url>
+  <url><loc>https://alanwei0502.github.io/potatokit/tools/pomodoro/</loc></url>
+</urlset>

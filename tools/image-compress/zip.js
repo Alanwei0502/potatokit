@@ -69,5 +69,7 @@
     return new Blob([...parts, ...central, end], { type: "application/zip" });
   }
 
-  root.MiniZip = { makeZip, crc32 };
-})(window);
+  const api = { makeZip, crc32 };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PotatoKit.tools.miniZip = api;
+})(typeof window !== "undefined" ? window : globalThis);

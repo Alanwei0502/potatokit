@@ -1,9 +1,9 @@
 (function () {
-  const rates = window.TAIPOWER_RATES;
-  const { calculate, countSeasonDays } = window.ElectricityCalc;
-  const $ = (id) => document.getElementById(id);
-  const STORAGE_KEY = "toolbox.electricity.v1";
   const PK = window.PotatoKit;
+  const rates = PK.tools.taipowerRates;
+  const { calculate, countSeasonDays } = PK.tools.electricityCalc;
+  const $ = (id) => document.getElementById(id);
+  const STORAGE_KEY = "potatokit.electricity.v1";
   const t = PK.t;
   const TIER_COLORS = ["#fbe39a", "#f6c23e", "#f0a23a", "#e9762f", "#d9432f", "#9e2a1c"];
 
@@ -12,9 +12,9 @@
 
   // 級距名稱：第一級「N 度以下」、中間「a–b 度」、最後「N 度以上」
   function rangeLabel(i, from, to, last) {
-    if (last) return t("el.range.last", { from: fmt(from + 1) });
-    if (i === 0) return t("el.range.first", { to: fmt(to) });
-    return t("el.range.mid", { from: fmt(from + 1), to: fmt(to) });
+    if (last) return t("electricity.range.last", { from: fmt(from + 1) });
+    if (i === 0) return t("electricity.range.first", { to: fmt(to) });
+    return t("electricity.range.mid", { from: fmt(from + 1), to: fmt(to) });
   }
 
   const radio = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
@@ -36,7 +36,7 @@
 
   // ---- 靜態內容（換語言時重畫） ----
   function renderStatic() {
-    $("rate-version").textContent = t("el.rateVersion", { date: rates.effectiveFrom });
+    $("rate-version").textContent = t("electricity.rateVersion", { date: rates.effectiveFrom });
     let prev = 0;
     $("rate-table").innerHTML = rates.tiers
       .map((tier, i) => {
@@ -81,17 +81,17 @@
   function readKwh() {
     if (radio("input-mode") === "kwh") {
       const v = $("kwh").value.trim();
-      if (v === "") return { error: t("el.err.kwhEmpty") };
+      if (v === "") return { error: t("electricity.err.kwhEmpty") };
       const n = Number(v);
-      if (!isFinite(n) || n < 0) return { error: t("el.err.kwhInvalid") };
+      if (!isFinite(n) || n < 0) return { error: t("electricity.err.kwhInvalid") };
       return { kwh: n };
     }
     const p = $("prev-reading").value.trim();
     const c = $("curr-reading").value.trim();
-    if (p === "" || c === "") return { error: t("el.err.meterEmpty") };
+    if (p === "" || c === "") return { error: t("electricity.err.meterEmpty") };
     const diff = Number(c) - Number(p);
-    if (!isFinite(diff)) return { error: t("el.err.meterInvalid") };
-    if (diff < 0) return { error: t("el.err.meterReversed") };
+    if (!isFinite(diff)) return { error: t("electricity.err.meterInvalid") };
+    if (diff < 0) return { error: t("electricity.err.meterReversed") };
     return { kwh: diff };
   }
 
@@ -100,7 +100,7 @@
     if (mode === "summer") return { ratio: 1 };
     if (mode === "nonSummer") return { ratio: 0 };
     const days = countSeasonDays($("start-date").value, $("end-date").value, rates);
-    if (!days) return { error: t("el.err.dates") };
+    if (!days) return { error: t("electricity.err.dates") };
     return { ratio: days.summer / days.total, days };
   }
 
@@ -119,7 +119,7 @@
 
     if (s.days) {
       const d = s.days;
-      $("days-info").textContent = t("el.days", { total: d.total, summer: d.summer, non: d.nonSummer });
+      $("days-info").textContent = t("electricity.days", { total: d.total, summer: d.summer, non: d.nonSummer });
     } else {
       $("days-info").textContent = "";
     }
@@ -146,16 +146,16 @@
 
     const badge = $("season-badge");
     badge.className = "badge";
-    if (s.ratio === 1) { badge.textContent = t("el.badge.summer"); badge.classList.add("summer"); }
-    else if (s.ratio === 0) { badge.textContent = t("el.badge.non"); }
+    if (s.ratio === 1) { badge.textContent = t("electricity.badge.summer"); badge.classList.add("summer"); }
+    else if (s.ratio === 0) { badge.textContent = t("electricity.badge.non"); }
     else {
-      badge.textContent = t("el.badge.mixed", { s: Math.round(s.ratio * 100), n: Math.round((1 - s.ratio) * 100) });
+      badge.textContent = t("electricity.badge.mixed", { s: Math.round(s.ratio * 100), n: Math.round((1 - s.ratio) * 100) });
       badge.classList.add("summer");
     }
 
     // 明細：純夏月或純非夏月顯示單價；混合時顯示加權後單價
     const mixed = s.ratio > 0 && s.ratio < 1;
-    $("th-price").textContent = t(mixed ? "el.th.priceMixed" : "el.th.price");
+    $("th-price").textContent = t(mixed ? "electricity.th.priceMixed" : "electricity.th.price");
     const rows = r.summer.rows.map((sr, i) => {
       const nr = r.nonSummer.rows[i];
       const price = sr.price * s.ratio + nr.price * (1 - s.ratio);
@@ -181,17 +181,17 @@
           .filter((row) => row.cost > 0)
           .map((row) => {
             const i = rows.indexOf(row);
-            return `<span title="${t("el.bar", { range: row.range, cost: fmt(row.cost) })}" style="width:${(row.cost / r.exact) * 100}%;background:${TIER_COLORS[i]}"></span>`;
+            return `<span title="${t("electricity.bar", { range: row.range, cost: fmt(row.cost) })}" style="width:${(row.cost / r.exact) * 100}%;background:${TIER_COLORS[i]}"></span>`;
           })
           .join("")
       : "";
 
     $("mix-note").textContent = mixed
-      ? t("el.note.mixed", {
+      ? t("electricity.note.mixed", {
           s: fmt(r.summer.total), sp: fmt(s.ratio * 100, 1),
           n: fmt(r.nonSummer.total), np: fmt((1 - s.ratio) * 100, 1),
         })
-      : (months === 2 ? t("el.note.bimonthly") : "");
+      : (months === 2 ? t("electricity.note.bimonthly") : "");
 
     save();
   }

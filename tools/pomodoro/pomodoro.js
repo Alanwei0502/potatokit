@@ -1,6 +1,6 @@
 // 番茄鐘核心：只管狀態，不碰畫面。
 // 計時用「結束時間」(endAt) 推算剩餘時間，分頁被節流、重新整理、關掉再開都不會跑掉。
-window.Pomo = (function () {
+(function (root) {
   const MIN = 60000;
   const defaults = { focus: 25, short: 5, long: 15, every: 4, autoBreak: true, autoFocus: false, sound: true, vibrate: true, notify: false, wake: false };
   // 常用組合（專注／短休息）
@@ -116,5 +116,7 @@ window.Pomo = (function () {
     return `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`;
   }
 
-  return { MIN, defaults, presets, limits, clampSettings, fresh, validTimer, remaining, start, pause, setPhase, reset, advance, skip, tick, applySettings, today, record, dayKey, mmss };
-})();
+  const api = { MIN, defaults, presets, limits, clampSettings, fresh, validTimer, remaining, start, pause, setPhase, reset, advance, skip, tick, applySettings, today, record, dayKey, mmss };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PotatoKit.tools.pomodoro = api;
+})(typeof window !== "undefined" ? window : globalThis);

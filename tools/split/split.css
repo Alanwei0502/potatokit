@@ -115,7 +115,6 @@
 .transfers .arrow { color: var(--muted); }
 .transfers .amt { margin-left: auto; font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .transfers .settled { color: var(--muted); font-weight: 600; }
-.table-wrap { overflow-x: auto; }
 td.pos { color: #22662a; font-weight: 700; }
 td.neg { color: var(--toolbox-deep); font-weight: 700; }
 [data-theme="dark"] td.pos { color: #8fd694; }

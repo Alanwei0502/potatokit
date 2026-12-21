@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title data-i18n="qr.title">QR Code 產生器｜PotatoKit 馬鈴薯工具箱</title>
-  <meta name="description" data-i18n-attr="content: qr.desc" content="把網址、文字、Wi‑Fi、電話、Email 做成 QR Code，可換顏色、放 Logo，下載 PNG 或 SVG。離線也能用。">
+  <title data-i18n="qrcode.title">QR Code 產生器｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: qrcode.desc" content="把網址、文字、Wi‑Fi、電話、Email 做成 QR Code，可換顏色、放 Logo，下載 PNG 或 SVG。離線也能用。">
   <meta name="theme-color" content="#2f2c2a">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PotatoKit 馬鈴薯工具箱">
@@ -37,77 +37,77 @@
   </header>
 
   <main>
-    <div class="page-title"><span class="tool-icon">🔳</span><h1 data-i18n="tool.qrcode.name">QR Code 產生器</h1></div>
-    <p class="lead" data-i18n="qr.lead">輸入網址、文字或 Wi‑Fi 資料，馬上做出 QR Code。全部在你的裝置上產生，不經過任何伺服器。</p>
+    <div class="page-title"><span class="tool-icon" aria-hidden="true">🔳</span><h1 data-i18n="tool.qrcode.name">QR Code 產生器</h1></div>
+    <p class="lead" data-i18n="qrcode.lead">輸入網址、文字或 Wi‑Fi 資料，馬上做出 QR Code。全部在你的裝置上產生，不經過任何伺服器。</p>
 
     <div class="qr-layout">
       <!-- 內容 -->
-      <form class="card qr-content" id="content-form" autocomplete="off" onsubmit="return false">
-        <div class="field">
-          <span class="label" data-i18n="qr.type">內容類型</span>
+      <form class="card qr-content" id="content-form" autocomplete="off">
+        <fieldset class="field">
+          <legend class="label" data-i18n="qrcode.type">內容類型</legend>
           <div class="segmented type-tabs">
-            <input type="radio" name="type" id="t-text" value="text" checked><label for="t-text" data-i18n="qr.type.text">網址／文字</label>
+            <input type="radio" name="type" id="t-text" value="text" checked><label for="t-text" data-i18n="qrcode.type.text">網址／文字</label>
             <input type="radio" name="type" id="t-wifi" value="wifi"><label for="t-wifi">Wi‑Fi</label>
-            <input type="radio" name="type" id="t-tel" value="tel"><label for="t-tel" data-i18n="qr.type.tel">電話</label>
+            <input type="radio" name="type" id="t-tel" value="tel"><label for="t-tel" data-i18n="qrcode.type.tel">電話</label>
             <input type="radio" name="type" id="t-email" value="email"><label for="t-email">Email</label>
           </div>
-        </div>
+        </fieldset>
 
         <div class="type-panel" data-type="text">
           <div class="field">
-            <label for="text" data-i18n="qr.text">網址或文字</label>
-            <textarea id="text" rows="3" data-i18n-attr="placeholder: qr.text.ph" placeholder="https://… 或任何文字" spellcheck="false"></textarea>
+            <label for="text" data-i18n="qrcode.text">網址或文字</label>
+            <textarea id="text" rows="3" data-i18n-attr="placeholder: qrcode.text.ph" placeholder="https://… 或任何文字" spellcheck="false"></textarea>
             <div class="hint" id="text-count"></div>
           </div>
         </div>
 
         <div class="type-panel hidden" data-type="wifi">
           <div class="field">
-            <label for="wifi-ssid" data-i18n="qr.wifi.ssid">網路名稱（SSID）</label>
+            <label for="wifi-ssid" data-i18n="qrcode.wifi.ssid">網路名稱（SSID）</label>
             <input type="text" id="wifi-ssid" autocapitalize="off" spellcheck="false">
           </div>
           <div class="field">
-            <label for="wifi-pass" data-i18n="qr.wifi.pass">密碼</label>
+            <label for="wifi-pass" data-i18n="qrcode.wifi.pass">密碼</label>
             <div class="pass-wrap">
               <input type="password" id="wifi-pass" autocapitalize="off" spellcheck="false" autocomplete="off">
-              <button type="button" class="pass-toggle" id="pass-toggle" data-i18n="qr.wifi.show" aria-pressed="false">顯示</button>
+              <button type="button" class="pass-toggle" id="pass-toggle" data-i18n="qrcode.wifi.show" aria-pressed="false">顯示</button>
             </div>
           </div>
           <div class="row">
             <div class="field">
-              <label for="wifi-sec" data-i18n="qr.wifi.sec">加密方式</label>
+              <label for="wifi-sec" data-i18n="qrcode.wifi.sec">加密方式</label>
               <select id="wifi-sec">
                 <option value="WPA">WPA／WPA2／WPA3</option>
                 <option value="WEP">WEP</option>
-                <option value="nopass" data-i18n="qr.wifi.open">沒有密碼</option>
+                <option value="nopass" data-i18n="qrcode.wifi.open">沒有密碼</option>
               </select>
             </div>
             <div class="field field-check">
-              <label class="check"><input type="checkbox" id="wifi-hidden"><span data-i18n="qr.wifi.hidden">隱藏的網路</span></label>
+              <label class="check"><input type="checkbox" id="wifi-hidden"><span data-i18n="qrcode.wifi.hidden">隱藏的網路</span></label>
             </div>
           </div>
-          <div class="hint" data-i18n="qr.wifi.hint">客人用手機相機掃一下就能連上，不用再唸密碼。密碼只用來產生圖案，不會存下來。</div>
+          <div class="hint" data-i18n="qrcode.wifi.hint">客人用手機相機掃一下就能連上，不用再唸密碼。密碼只用來產生圖案，不會存下來。</div>
         </div>
 
         <div class="type-panel hidden" data-type="tel">
           <div class="field">
-            <label for="tel" data-i18n="qr.tel">電話號碼</label>
-            <input type="tel" id="tel" inputmode="tel" data-i18n-attr="placeholder: qr.tel.ph" placeholder="例如 0912 345 678">
-            <div class="hint" data-i18n="qr.tel.hint">掃描後會跳出撥號畫面。</div>
+            <label for="tel" data-i18n="qrcode.tel">電話號碼</label>
+            <input type="tel" id="tel" inputmode="tel" data-i18n-attr="placeholder: qrcode.tel.ph" placeholder="例如 0912 345 678">
+            <div class="hint" data-i18n="qrcode.tel.hint">掃描後會跳出撥號畫面。</div>
           </div>
         </div>
 
         <div class="type-panel hidden" data-type="email">
           <div class="field">
-            <label for="mail-to" data-i18n="qr.mail.to">收件人</label>
+            <label for="mail-to" data-i18n="qrcode.mail.to">收件人</label>
             <input type="email" id="mail-to" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@example.com">
           </div>
           <div class="field">
-            <label for="mail-subject" data-i18n="qr.mail.subject">主旨（選填）</label>
+            <label for="mail-subject" data-i18n="qrcode.mail.subject">主旨（選填）</label>
             <input type="text" id="mail-subject">
           </div>
           <div class="field">
-            <label for="mail-body" data-i18n="qr.mail.body">內容（選填）</label>
+            <label for="mail-body" data-i18n="qrcode.mail.body">內容（選填）</label>
             <textarea id="mail-body" rows="2"></textarea>
           </div>
         </div>
@@ -118,13 +118,13 @@
         <div class="qr-stage" id="qr-stage">
           <div class="qr-empty" id="qr-empty">
             <span aria-hidden="true">🔳</span>
-            <p data-i18n="qr.empty">輸入內容，QR Code 就會出現在這裡</p>
+            <p data-i18n="qrcode.empty">輸入內容，QR Code 就會出現在這裡</p>
           </div>
           <div class="qr-svg" id="qr-svg" hidden></div>
         </div>
         <p class="print-caption" id="print-caption"></p>
         <div class="qr-meta" aria-live="polite">
-          <p class="qr-empty-side" data-i18n="qr.empty">輸入內容，QR Code 就會出現在這裡</p>
+          <p class="qr-empty-side" data-i18n="qrcode.empty">輸入內容，QR Code 就會出現在這裡</p>
           <p class="qr-info" id="qr-info"></p>
           <p class="qr-check" id="qr-check"></p>
           <p class="note" id="qr-error" role="alert"></p>
@@ -132,81 +132,81 @@
       </section>
 
       <!-- 外觀 -->
-      <form class="card qr-options" id="options-form" autocomplete="off" onsubmit="return false">
-        <h2 data-i18n="qr.look">外觀</h2>
-        <div class="field">
-          <span class="label" data-i18n="qr.ecl">容錯等級</span>
+      <form class="card qr-options" id="options-form" autocomplete="off">
+        <h2 data-i18n="qrcode.look">外觀</h2>
+        <fieldset class="field">
+          <legend class="label" data-i18n="qrcode.ecl">容錯等級</legend>
           <div class="segmented">
             <input type="radio" name="ecl" id="e-L" value="L"><label for="e-L">L 7%</label>
             <input type="radio" name="ecl" id="e-M" value="M" checked><label for="e-M">M 15%</label>
             <input type="radio" name="ecl" id="e-Q" value="Q"><label for="e-Q">Q 25%</label>
             <input type="radio" name="ecl" id="e-H" value="H"><label for="e-H">H 30%</label>
           </div>
-          <div class="hint" id="ecl-hint" data-i18n="qr.ecl.hint">被弄髒或擋住多少還能掃。越高越耐用，但圖案越密。一般用 M 就好。</div>
-        </div>
+          <div class="hint" id="ecl-hint" data-i18n="qrcode.ecl.hint">被弄髒或擋住多少還能掃。越高越耐用，但圖案越密。一般用 M 就好。</div>
+        </fieldset>
 
-        <div class="field">
-          <span class="label" data-i18n="qr.style">樣式</span>
+        <fieldset class="field">
+          <legend class="label" data-i18n="qrcode.style">樣式</legend>
           <div class="segmented">
-            <input type="radio" name="style" id="s-square" value="square" checked><label for="s-square" data-i18n="qr.style.square">方塊</label>
-            <input type="radio" name="style" id="s-dots" value="dots"><label for="s-dots" data-i18n="qr.style.dots">圓點</label>
+            <input type="radio" name="style" id="s-square" value="square" checked><label for="s-square" data-i18n="qrcode.style.square">方塊</label>
+            <input type="radio" name="style" id="s-dots" value="dots"><label for="s-dots" data-i18n="qrcode.style.dots">圓點</label>
           </div>
-        </div>
+        </fieldset>
 
         <div class="row">
           <div class="field">
-            <label for="fg" data-i18n="qr.fg">圖案顏色</label>
+            <label for="fg" data-i18n="qrcode.fg">圖案顏色</label>
             <input type="color" id="fg" value="#241c17">
           </div>
           <div class="field">
-            <label for="bg" data-i18n="qr.bg">背景顏色</label>
+            <label for="bg" data-i18n="qrcode.bg">背景顏色</label>
             <input type="color" id="bg" value="#ffffff">
           </div>
         </div>
-        <label class="check"><input type="checkbox" id="transparent"><span data-i18n="qr.transparent">透明背景（PNG／SVG）</span></label>
+        <label class="check"><input type="checkbox" id="transparent"><span data-i18n="qrcode.transparent">透明背景（PNG／SVG）</span></label>
         <p class="note warn-note" id="color-warn" role="alert"></p>
-        <button type="button" class="link-btn" id="reset-colors" data-i18n="qr.resetColors">恢復預設顏色</button>
+        <button type="button" class="link-btn" id="reset-colors" data-i18n="qrcode.resetColors">恢復預設顏色</button>
 
         <div class="field logo-field">
-          <span class="label" data-i18n="qr.logo">中間放圖片（選填）</span>
+          <span class="label" data-i18n="qrcode.logo">中間放圖片（選填）</span>
           <div class="logo-row">
-            <label class="btn btn-ghost logo-pick" for="logo-file"><span data-i18n="qr.logo.pick">選擇圖片</span></label>
+            <label class="btn btn-ghost logo-pick" for="logo-file"><span data-i18n="qrcode.logo.pick">選擇圖片</span></label>
             <input type="file" id="logo-file" accept="image/*" class="visually-hidden">
             <img id="logo-thumb" class="logo-thumb" alt="" hidden>
-            <button type="button" class="link-btn" id="logo-remove" data-i18n="qr.logo.remove" hidden>移除</button>
+            <button type="button" class="link-btn" id="logo-remove" data-i18n="qrcode.logo.remove" hidden>移除</button>
           </div>
-          <div class="hint" data-i18n="qr.logo.hint">放 Logo 會自動把容錯調到 H，讓被蓋住的部分還能掃到。</div>
+          <div class="hint" data-i18n="qrcode.logo.hint">放 Logo 會自動把容錯調到 H，讓被蓋住的部分還能掃到。</div>
         </div>
       </form>
 
       <!-- 輸出：放在最後，調好外觀再下載 -->
       <section class="card qr-export" id="export-card">
-        <h2 data-i18n="qr.export">下載與列印</h2>
+        <h2 data-i18n="qrcode.export">下載與列印</h2>
         <div class="field">
-          <label for="px" data-i18n="qr.px">PNG 尺寸</label>
+          <label for="px" data-i18n="qrcode.px">PNG 尺寸</label>
           <select id="px">
             <option value="512">512 px</option>
             <option value="1024" selected>1024 px</option>
-            <option value="2048" data-i18n="qr.px.print">2048 px（印刷用）</option>
+            <option value="2048" data-i18n="qrcode.px.print">2048 px（印刷用）</option>
           </select>
         </div>
         <div class="qr-actions" id="qr-actions">
-          <button type="button" class="btn" id="dl-png" data-i18n="qr.dl.png" disabled>下載 PNG</button>
-          <button type="button" class="btn btn-ghost" id="dl-svg" data-i18n="qr.dl.svg" disabled>下載 SVG</button>
-          <button type="button" class="btn btn-ghost" id="copy" data-i18n="qr.copy" hidden disabled>複製圖片</button>
-          <button type="button" class="btn btn-ghost" id="share" data-i18n="qr.share" hidden disabled>分享</button>
-          <button type="button" class="btn btn-ghost" id="print" data-i18n="qr.print" disabled>列印</button>
+          <button type="button" class="btn" id="dl-png" data-i18n="qrcode.dl.png" disabled>下載 PNG</button>
+          <button type="button" class="btn btn-ghost" id="dl-svg" data-i18n="qrcode.dl.svg" disabled>下載 SVG</button>
+          <button type="button" class="btn btn-ghost" id="copy" data-i18n="qrcode.copy" hidden disabled>複製圖片</button>
+          <button type="button" class="btn btn-ghost" id="share" data-i18n="qrcode.share" hidden disabled>分享</button>
+          <button type="button" class="btn btn-ghost" id="print" data-i18n="qrcode.print" disabled>列印</button>
         </div>
       </section>
     </div>
 
     <section class="card about">
-      <h2 data-i18n="qr.about">小提醒</h2>
+      <h2 data-i18n="qrcode.about">小提醒</h2>
       <ul class="about-list">
-        <li data-i18n="qr.about.1">印出來至少要 2 公分寬；要從遠處掃（海報、看板），寬度大約是掃描距離的十分之一。</li>
-        <li data-i18n="qr.about.2">深色圖案配淺色背景最好掃。顏色太淡或前景比背景淺，很多手機會讀不到。</li>
-        <li data-i18n="qr.about.3">內容越長，圖案越密、越難掃。網址太長可以先縮短。</li>
-        <li data-i18n="qr.about.4">這裡做的是「靜態」QR Code：內容直接存在圖案裡，永久有效，不會過期、也不會被追蹤。</li>
+        <li data-i18n="qrcode.about.1">印出來至少要 2 公分寬；要從遠處掃（海報、看板），寬度大約是掃描距離的十分之一。</li>
+        <li data-i18n="qrcode.about.2">深色圖案配淺色背景最好掃。顏色太淡或前景比背景淺，很多手機會讀不到。</li>
+        <li data-i18n="qrcode.about.3">內容越長，圖案越密、越難掃。網址太長可以先縮短。</li>
+        <li data-i18n="qrcode.about.4">這裡做的是「靜態」QR Code：內容直接存在圖案裡，永久有效，不會過期、也不會被追蹤。</li>
       </ul>
     </section>
   </main>

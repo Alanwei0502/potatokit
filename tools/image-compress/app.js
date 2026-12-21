@@ -1,9 +1,9 @@
 (function () {
-  const C = window.ImageCompress;
   const PK = window.PotatoKit;
+  const C = PK.tools.imageCompress;
   const t = PK.t;
   const $ = (id) => document.getElementById(id);
-  const SETTINGS_KEY = "potatokit.imagecompress.v1";
+  const SETTINGS_KEY = "potatokit.image-compress.v1";
 
   const items = [];          // { id, file, status, result, url, el, error }
   let supported = { "image/jpeg": true, "image/png": true, "image/webp": false, "image/avif": false };
@@ -45,13 +45,13 @@
   function renderSettingsUI() {
     const fmt = radio("format");
     const key = fmt === "auto" ? "auto" : fmt.split("/")[1];
-    $("format-hint").textContent = t(`ic.format.hint.${key}`);
+    $("format-hint").textContent = t(`image-compress.format.hint.${key}`);
     const isSize = radio("mode") === "size";
     $("quality-group").classList.toggle("hidden", isSize);
     $("size-group").classList.toggle("hidden", !isSize);
     const png = fmt === "image/png";
     $("quality").disabled = png;
-    $("quality-val").textContent = png ? t("ic.quality.png") : `${$("quality").value}%`;
+    $("quality-val").textContent = png ? t("image-compress.quality.png") : `${$("quality").value}%`;
     document.querySelectorAll("#target-chips .chip").forEach((c) =>
       c.setAttribute("aria-pressed", String(Number(c.dataset.kb) === Number($("target").value))));
   }
@@ -106,7 +106,7 @@
     const el = it.el;
     if (!el) return;
     const [cmpBtn, dlBtn, rmBtn] = el.querySelectorAll("button");
-    [[cmpBtn, "ic.compare"], [dlBtn, "ic.download"], [rmBtn, "ic.remove"]].forEach(([b, k]) => {
+    [[cmpBtn, "image-compress.compare"], [dlBtn, "image-compress.download"], [rmBtn, "image-compress.remove"]].forEach(([b, k]) => {
       b.title = t(k);
       b.setAttribute("aria-label", `${t(k)}：${it.file.name}`);
     });
@@ -124,12 +124,12 @@
 
     if (it.status === "error") {
       meta.textContent = fmtBytes(it.file.size);
-      note.textContent = t("ic.error");
+      note.textContent = t("image-compress.error");
       note.classList.add("error");
       return;
     }
     if (!ready) {
-      meta.textContent = `${fmtBytes(it.file.size)} · ${t(it.status === "working" ? "ic.status.working" : "ic.status.waiting")}`;
+      meta.textContent = `${fmtBytes(it.file.size)} · ${t(it.status === "working" ? "image-compress.status.working" : "image-compress.status.waiting")}`;
       return;
     }
     const r = it.result;
@@ -143,9 +143,9 @@
       : ` · ${fmtDim(r.width, r.height)}`;
     meta.innerHTML = `${fmtBytes(it.file.size)} → <b>${fmtBytes(r.blob.size)}</b>${badge}<br>${fmtLabel(r.type)}${dims}`;
     const notes = [];
-    if (r.kept) notes.push(t("ic.kept"));
-    if (!r.met) { notes.push(t("ic.notMet")); note.classList.add("warn"); }
-    if (r.capped) notes.push(t("ic.capped"));
+    if (r.kept) notes.push(t("image-compress.kept"));
+    if (!r.met) { notes.push(t("image-compress.notMet")); note.classList.add("warn"); }
+    if (r.capped) notes.push(t("image-compress.capped"));
     note.textContent = notes.join(" ");
   }
 
@@ -155,18 +155,18 @@
     const done = items.filter((i) => i.status === "done");
     const busy = items.some((i) => i.status === "pending" || i.status === "working");
     if (busy) {
-      $("summary").textContent = t("ic.summary.working", { done: done.length, n: items.length });
+      $("summary").textContent = t("image-compress.summary.working", { done: done.length, n: items.length });
     } else {
       const from = done.reduce((s, i) => s + i.file.size, 0);
       const to = done.reduce((s, i) => s + i.result.blob.size, 0);
       const pct = from ? Math.round((1 - to / from) * 100) : 0;
-      $("summary").innerHTML = t(pct > 0 ? "ic.summary" : "ic.summary.bigger", {
+      $("summary").innerHTML = t(pct > 0 ? "image-compress.summary" : "image-compress.summary.bigger", {
         n: done.length, from: fmtBytes(from), to: fmtBytes(to), pct,
       });
     }
     const dl = $("download-all");
     dl.disabled = busy || done.length === 0;
-    dl.textContent = done.length === 1 ? t("ic.downloadOne") : t("ic.downloadAll");
+    dl.textContent = done.length === 1 ? t("image-compress.downloadOne") : t("image-compress.downloadAll");
     $("share-all").hidden = !(done.length && canShare(done));
     $("share-all").disabled = busy;
   }
@@ -244,7 +244,7 @@
       createItemEl(it);
       updateItem(it);
     });
-    if (skipped) alert(t("ic.notImage", { n: skipped }));
+    if (skipped) alert(t("image-compress.notImage", { n: skipped }));
     renderSummary();
     if (images.length) {
       pump();
@@ -305,9 +305,9 @@
     if (done.length === 1) return download(done[0].result.blob, outName(done[0]));
     const btn = $("download-all");
     btn.disabled = true;
-    btn.textContent = t("ic.zipping");
+    btn.textContent = t("image-compress.zipping");
     try {
-      const zip = await window.MiniZip.makeZip(uniqueNames(done));
+      const zip = await PK.tools.miniZip.makeZip(uniqueNames(done));
       const stamp = new Date().toISOString().slice(0, 10);
       download(zip, `potatokit-images-${stamp}.zip`);
     } finally {
@@ -331,8 +331,8 @@
     $("cmp-before").src = cmpBeforeUrl;
     $("cmp-after").src = it.url;
     $("compare-title").textContent = it.file.name;
-    $("cmp-label-before").textContent = t("ic.before", { size: fmtBytes(it.file.size) });
-    $("cmp-label-after").textContent = t("ic.after", { size: fmtBytes(it.result.blob.size) });
+    $("cmp-label-before").textContent = t("image-compress.before", { size: fmtBytes(it.file.size) });
+    $("cmp-label-after").textContent = t("image-compress.after", { size: fmtBytes(it.result.blob.size) });
     $("cmp-range").value = 50;
     $("compare-stage").style.setProperty("--pos", "50%");
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");

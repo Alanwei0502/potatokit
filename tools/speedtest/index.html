@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title data-i18n="st.title">網路速度測試｜PotatoKit 馬鈴薯工具箱</title>
-  <meta name="description" data-i18n-attr="content: st.desc" content="測量網路的延遲、下載與上傳速度，並保留最近的測試紀錄。">
+  <title data-i18n="speedtest.title">網路速度測試｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: speedtest.desc" content="測量網路的延遲、下載與上傳速度，並保留最近的測試紀錄。">
   <meta name="theme-color" content="#2f2c2a">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PotatoKit 馬鈴薯工具箱">
@@ -37,8 +37,8 @@
   </header>
 
   <main>
-    <div class="page-title"><span class="tool-icon">📶</span><h1 data-i18n="tool.speedtest.name">網路速度測試</h1></div>
-    <p class="lead" data-i18n="st.lead">測量延遲、下載與上傳速度。測試會連到離你最近的 Cloudflare 機房，只傳送隨機的測試資料。</p>
+    <div class="page-title"><span class="tool-icon" aria-hidden="true">📶</span><h1 data-i18n="tool.speedtest.name">網路速度測試</h1></div>
+    <p class="lead" data-i18n="speedtest.lead">測量延遲、下載與上傳速度。測試會連到離你最近的 Cloudflare 機房，只傳送隨機的測試資料。</p>
 
     <section class="card speed-card">
       <div class="gauge-wrap">
@@ -58,72 +58,72 @@
         </div>
       </div>
 
-      <p class="phase" id="phase" role="status" data-i18n="st.phase.idle">準備好就開始吧！</p>
+      <p class="phase" id="phase" role="status" data-i18n="speedtest.phase.idle">準備好就開始吧！</p>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
 
-      <button type="button" class="btn go-btn" id="go" data-i18n="st.start">開始測速</button>
+      <button type="button" class="btn go-btn" id="go" data-i18n="speedtest.start">開始測速</button>
 
       <div class="metrics">
         <div class="metric" id="m-down">
-          <span class="metric-label"><span class="dot dot-down"></span><span data-i18n="st.down">下載</span></span>
+          <span class="metric-label"><span class="dot dot-down"></span><span data-i18n="speedtest.down">下載</span></span>
           <b class="metric-value" id="v-down">—</b><span class="metric-unit">Mbps</span>
         </div>
         <div class="metric" id="m-up">
-          <span class="metric-label"><span class="dot dot-up"></span><span data-i18n="st.up">上傳</span></span>
+          <span class="metric-label"><span class="dot dot-up"></span><span data-i18n="speedtest.up">上傳</span></span>
           <b class="metric-value" id="v-up">—</b><span class="metric-unit">Mbps</span>
         </div>
         <div class="metric" id="m-ping">
-          <span class="metric-label"><span class="dot dot-ping"></span><span data-i18n="st.ping">延遲</span></span>
+          <span class="metric-label"><span class="dot dot-ping"></span><span data-i18n="speedtest.ping">延遲</span></span>
           <b class="metric-value" id="v-ping">—</b><span class="metric-unit">ms</span>
         </div>
         <div class="metric" id="m-jitter">
-          <span class="metric-label"><span class="dot dot-jitter"></span><span data-i18n="st.jitter">抖動</span></span>
+          <span class="metric-label"><span class="dot dot-jitter"></span><span data-i18n="speedtest.jitter">抖動</span></span>
           <b class="metric-value" id="v-jitter">—</b><span class="metric-unit">ms</span>
         </div>
       </div>
 
-      <p class="note cell-warn" id="cell-warn" data-i18n="st.cellular" hidden>你現在用的是行動網路，測一次約會用掉 200 MB 以上的流量。</p>
+      <p class="note cell-warn" id="cell-warn" data-i18n="speedtest.cellular" hidden>你現在用的是行動網路，測一次約會用掉 200 MB 以上的流量。</p>
       <p class="note server-info" id="server-info"></p>
       <p class="note" id="error" role="alert"></p>
     </section>
 
     <section class="card verdict-card" id="verdict" hidden>
-      <h2 data-i18n="st.verdict">這個速度可以…</h2>
+      <h2 data-i18n="speedtest.verdict">這個速度可以…</h2>
       <ul class="verdict-list" id="verdict-list"></ul>
     </section>
 
     <section class="card">
       <div class="history-head">
-        <h2 data-i18n="st.history">最近的測試</h2>
-        <button type="button" class="link-btn" id="clear-history" data-i18n="st.clear" hidden>清除紀錄</button>
+        <h2 id="history-title" data-i18n="speedtest.history">最近的測試</h2>
+        <button type="button" class="link-btn" id="clear-history" data-i18n="speedtest.clear" hidden>清除紀錄</button>
       </div>
-      <div style="overflow-x:auto">
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="history-title">
         <table class="history-table">
           <thead>
             <tr>
-              <th data-i18n="st.th.time">時間</th>
-              <th><span data-i18n="st.down">下載</span></th>
-              <th><span data-i18n="st.up">上傳</span></th>
-              <th><span data-i18n="st.ping">延遲</span></th>
+              <th data-i18n="speedtest.th.time">時間</th>
+              <th><span data-i18n="speedtest.down">下載</span></th>
+              <th><span data-i18n="speedtest.up">上傳</span></th>
+              <th><span data-i18n="speedtest.ping">延遲</span></th>
             </tr>
           </thead>
           <tbody id="history"></tbody>
         </table>
       </div>
-      <p class="note" id="history-empty" data-i18n="st.history.empty">還沒有紀錄。測一次看看吧！</p>
-      <p class="note" data-i18n="st.history.note">紀錄只存在這台裝置的瀏覽器裡，最多保留 20 筆；速度單位為 Mbps，延遲單位為 ms。</p>
+      <p class="note" id="history-empty" data-i18n="speedtest.history.empty">還沒有紀錄。測一次看看吧！</p>
+      <p class="note" data-i18n="speedtest.history.note">紀錄只存在這台裝置的瀏覽器裡，最多保留 20 筆；速度單位為 Mbps，延遲單位為 ms。</p>
     </section>
 
     <section class="card">
-      <h2 data-i18n="st.about">關於這個測試</h2>
+      <h2 data-i18n="speedtest.about">關於這個測試</h2>
       <ul class="about-list">
-        <li data-i18n="st.about.1">延遲：連續送出 20 個小請求，取中位數；抖動是相鄰兩次延遲差值的平均。</li>
-        <li data-i18n="st.about.2">下載／上傳：同時開 4 條連線傳送資料約 8 秒，扣掉剛開始加速的時段後取平均。</li>
-        <li data-i18n="st.about.3">網速越快用掉的流量越多，高速網路一次完整測試約 200–250 MB，用行動網路時請留意。</li>
-        <li data-i18n="st.about.4">結果會受 Wi‑Fi 訊號、同時使用網路的裝置、瀏覽器效能影響，建議多測幾次比較。</li>
+        <li data-i18n="speedtest.about.1">延遲：連續送出 20 個小請求，取中位數；抖動是相鄰兩次延遲差值的平均。</li>
+        <li data-i18n="speedtest.about.2">下載／上傳：同時開 4 條連線傳送資料約 8 秒，扣掉剛開始加速的時段後取平均。</li>
+        <li data-i18n="speedtest.about.3">網速越快用掉的流量越多，高速網路一次完整測試約 200–250 MB，用行動網路時請留意。</li>
+        <li data-i18n="speedtest.about.4">結果會受 Wi‑Fi 訊號、同時使用網路的裝置、瀏覽器效能影響，建議多測幾次比較。</li>
       </ul>
       <p class="note">
-        <span data-i18n="st.source">測速伺服器：</span><a href="https://speed.cloudflare.com/" target="_blank" rel="noopener">Cloudflare Speed Test</a><span data-i18n="st.sourceEnd">（PotatoKit 與 Cloudflare 無關聯）。</span>
+        <span data-i18n="speedtest.source">測速伺服器：</span><a href="https://speed.cloudflare.com/" target="_blank" rel="noopener">Cloudflare Speed Test</a><span data-i18n="speedtest.sourceEnd">（PotatoKit 與 Cloudflare 無關聯）。</span>
       </p>
     </section>
   </main>

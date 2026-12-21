@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- GitHub Pages 對任何不存在的網址都回這一頁，網址深度不一定，所以用 <base> 固定指向網站根目錄。
+       換網域或 repository 名稱時要一起改。 -->
+  <base href="/potatokit/">
+  <title data-i18n="notfound.title">找不到這一頁｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#2f2c2a">
+  <link rel="icon" href="assets/icons/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <script src="assets/core.js"></script>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/home.css">
+  <script src="assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand back" href="./" data-i18n-attr="aria-label: nav.home" aria-label="回馬鈴薯工具箱首頁"><picture><source srcset="assets/badge.avif" type="image/avif"><img src="assets/badge.png" alt="" width="128" height="128"></picture><span>Potato<span class="kit">Kit</span></span></a>
+      <div class="header-actions" data-header-actions></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <picture><source srcset="assets/potatokit.avif" type="image/avif"><img class="mascot" src="assets/potatokit.png" width="351" height="504" alt=""></picture>
+      <div>
+        <div class="bubble">404</div>
+        <h1 data-i18n="notfound.heading">這裡什麼都沒有</h1>
+        <p data-i18n="notfound.lead">馬鈴薯翻遍了工具箱，還是找不到這一頁。可能是網址打錯，或是這個工具搬家了。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a href="./" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
+</body>
+</html>

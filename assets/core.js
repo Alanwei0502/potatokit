@@ -10,6 +10,19 @@
   const read = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const write = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
 
+  // 儲存 key 統一成 potatokit.<工具資料夾名稱>.vN；舊名稱的資料搬過去，使用者的設定不會不見
+  [
+    ["toolbox.electricity.v1", "potatokit.electricity.v1"],
+    ["potatokit.imagecompress.v1", "potatokit.image-compress.v1"],
+  ].forEach(([from, to]) => {
+    try {
+      const v = localStorage.getItem(from);
+      if (v == null) return;
+      if (localStorage.getItem(to) == null) localStorage.setItem(to, v);
+      localStorage.removeItem(from);
+    } catch (_) {}
+  });
+
   // ---------- 主題 ----------
   const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   let themePref = read(LS_THEME);                       // "light" | "dark" | null（跟隨系統）
@@ -119,6 +132,9 @@
 
   applyTheme();
 
+  // PotatoKit 沒有後端：<form> 只是把欄位包在一起，在輸入框按 Enter 不要送出（會重新載入頁面）
+  document.addEventListener("submit", (e) => e.preventDefault());
+
   document.addEventListener("DOMContentLoaded", () => {
     mountButtons();
     apply();
@@ -137,6 +153,9 @@
       "brand.subtitle": "馬鈴薯工具箱",
       "footer.home": "PotatoKit 馬鈴薯工具箱 · 結果僅供參考",
       "footer.back": "← 回馬鈴薯工具箱",
+      "notfound.title": "找不到這一頁｜PotatoKit 馬鈴薯工具箱",
+      "notfound.heading": "這裡什麼都沒有",
+      "notfound.lead": "馬鈴薯翻遍了工具箱，還是找不到這一頁。可能是網址打錯，或是這個工具搬家了。",
       "app.version": "版本 {v}",
       "app.updated": "已下載新版 {v}・",
       "app.reload": "重新整理套用",
@@ -171,8 +190,8 @@
       "tool.split.desc": "聚餐、出遊、合買怎麼分？平均分或各付各的，算出誰該轉給誰，結果直接貼到 LINE。",
       "tool.qrcode.name": "QR Code 產生器",
       "tool.qrcode.desc": "網址、文字、Wi‑Fi、電話做成 QR Code，可換顏色、放 Logo，下載 PNG／SVG。",
-      "tool.imagecompress.name": "圖片壓縮",
-      "tool.imagecompress.desc": "把照片變小、縮尺寸或轉成 JPEG／WebP，可指定檔案大小。圖片不會上傳。",
+      "tool.image-compress.name": "圖片壓縮",
+      "tool.image-compress.desc": "把照片變小、縮尺寸或轉成 JPEG／WebP，可指定檔案大小。圖片不會上傳。",
       "tool.speedtest.name": "網路速度測試",
       "tool.speedtest.desc": "測量延遲、下載與上傳速度，看看現在的網路能做什麼，並保留最近的紀錄。",
       "tool.pomodoro.name": "番茄鐘",
@@ -185,6 +204,9 @@
       "brand.subtitle": "The Potato Toolbox",
       "footer.home": "PotatoKit · Results are estimates only",
       "footer.back": "← Back to PotatoKit",
+      "notfound.title": "Page not found | PotatoKit",
+      "notfound.heading": "Nothing here",
+      "notfound.lead": "The potato dug through the whole toolbox and couldn't find this page. The link may be mistyped, or the tool has moved.",
       "app.version": "Version {v}",
       "app.updated": "New version {v} downloaded · ",
       "app.reload": "Reload to apply",
@@ -219,8 +241,8 @@
       "tool.split.desc": "Meals, trips, group buys: split evenly or by what each person had, see who pays whom, and paste it into your group chat.",
       "tool.qrcode.name": "QR Code Generator",
       "tool.qrcode.desc": "Turn links, text, Wi‑Fi or phone numbers into QR codes. Pick colors, add a logo, download PNG/SVG.",
-      "tool.imagecompress.name": "Image Compressor",
-      "tool.imagecompress.desc": "Shrink, resize or convert photos to JPEG/WebP, even to a target file size. Nothing is uploaded.",
+      "tool.image-compress.name": "Image Compressor",
+      "tool.image-compress.desc": "Shrink, resize or convert photos to JPEG/WebP, even to a target file size. Nothing is uploaded.",
       "tool.speedtest.name": "Internet Speed Test",
       "tool.speedtest.desc": "Measure latency, download and upload speed, see what your connection can handle, and keep recent results.",
       "tool.pomodoro.name": "Pomodoro Timer",
@@ -230,6 +252,10 @@
 
   window.PotatoKit = {
     t, add, apply, setLang,
+    /** 某個語言已註冊的所有字串 key（給 scripts/check.mjs 檢查翻譯有沒有漏） */
+    keys: (l) => Object.keys(dicts[l] || {}),
+    /** 各工具的計算核心掛在這裡，例如 PotatoKit.tools.split（見各工具的核心 js） */
+    tools: {},
     get lang() { return lang; },
     get theme() { return effectiveTheme(); },
     locale: () => (lang === "en" ? "en-US" : "zh-TW"),

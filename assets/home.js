@@ -258,10 +258,10 @@
     if (qrDrawn) return;
     try {
       // 用 QR Code 產生器同一套程式，離線快取裡已經有
-      if (!window.QR) await loadScript("tools/qrcode/qr.js");
-      if (!window.QRRender) await loadScript("tools/qrcode/render.js");
-      const q = QR.encode(shareUrl, "M");
-      $("share-qr").innerHTML = QRRender.toSVG(q, { fg: "#241c17", bg: "#ffffff", style: "square" });
+      if (!PK.tools.qr) await loadScript("tools/qrcode/qr.js");
+      if (!PK.tools.qrRender) await loadScript("tools/qrcode/render.js");
+      const q = PK.tools.qr.encode(shareUrl, "M");
+      $("share-qr").innerHTML = PK.tools.qrRender.toSVG(q, { fg: "#241c17", bg: "#ffffff", style: "square" });
       qrDrawn = true;
     } catch (_) {
       $("share-qr").hidden = true;

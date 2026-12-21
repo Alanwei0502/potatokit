@@ -1,5 +1,6 @@
 (function () {
   const PK = window.PotatoKit;
+  const Pomo = PK.tools.pomodoro;
   const t = PK.t;
   const $ = (id) => document.getElementById(id);
   const KEY = "potatokit.pomodoro.v1";
@@ -55,8 +56,9 @@
     // 切到別的分頁、別的 App，或視窗在背景時才發通知；正在看這頁時，聲音就夠了
     const away = document.hidden || !document.hasFocus();
     if (!settings.notify || !canNotify || Notification.permission !== "granted" || !away) return;
-    const title = t(ev.was === "focus" ? "pomo.notify.focus" : "pomo.notify.break");
-    const opts = { body: t("pomo.done." + ev.was), tag: "potatokit-pomodoro", renotify: true, icon: "../../assets/icons/icon-192.png", lang: PK.lang === "en" ? "en" : "zh-Hant" };
+    const title = t(ev.was === "focus" ? "pomodoro.notify.focus" : "pomodoro.notify.break");
+    const opts = { body: t("pomodoro.done." + ev.was), tag: "potatokit-pomodoro", renotify: true, icon: "../../assets/icons/icon-192.png", lang: PK.lang === "en" ? "en" : "zh-Hant",
+      data: { url: location.origin + location.pathname } };   // 點通知時 sw.js 打開這一頁
     // Android 的 Chrome 只能透過 Service Worker 發通知
     const fallback = () => { try { new Notification(title, opts); } catch (_) {} };
     if (navigator.serviceWorker && navigator.serviceWorker.controller) {
@@ -82,7 +84,7 @@
         wakeLock.addEventListener("release", () => { wakeLock = null; });
       } catch (_) {
         wakeLock = null;
-        $("opt-note").textContent = t("pomo.wake.fail");
+        $("opt-note").textContent = t("pomodoro.wake.fail");
       }
     } else if (!want && wakeLock) {
       const w = wakeLock; wakeLock = null;
@@ -97,8 +99,8 @@
   let done = "";              // 剛結束的是哪一段（focus／short／long），還沒按下一步前顯示「該休息了」等
   let settingsPending = false; // 計時中改了時間：從下一段才生效
 
-  const phaseName = (p) => t("pomo." + p);
-  const doneText = () => t(done === "focus" ? "pomo.status.doneFocus" : "pomo.status.doneBreak");
+  const phaseName = (p) => t("pomodoro." + p);
+  const doneText = () => t(done === "focus" ? "pomodoro.status.doneFocus" : "pomodoro.status.doneBreak");
 
   function renderTime() {
     const now = Date.now();
@@ -112,9 +114,9 @@
     const text = Pomo.mmss(left);
     $("time").textContent = text;
     const vars = { time: text, phase: phaseName(timer.phase) };
-    document.title = timer.status === "running" ? t("pomo.doc", vars)
-      : timer.status === "paused" ? t("pomo.doc.paused", vars)
-      : done ? t("pomo.doc.done", { msg: doneText() }) : t("pomo.title");
+    document.title = timer.status === "running" ? t("pomodoro.doc", vars)
+      : timer.status === "paused" ? t("pomodoro.doc.paused", vars)
+      : done ? t("pomodoro.doc.done", { msg: doneText() }) : t("pomodoro.title");
   }
 
   function render() {
@@ -128,14 +130,14 @@
     if (radio) radio.checked = true;
 
     // 按鈕：主按鈕說清楚要開始的是什麼；「跳到…」說清楚會去哪
-    $("toggle").textContent = running ? t("pomo.pause") : paused ? t("pomo.resume")
-      : t(timer.phase === "focus" ? "pomo.start.focus" : "pomo.start.break");
+    $("toggle").textContent = running ? t("pomodoro.pause") : paused ? t("pomodoro.resume")
+      : t(timer.phase === "focus" ? "pomodoro.start.focus" : "pomodoro.start.break");
     $("toggle").classList.toggle("btn-ghost", running);
     $("reset").disabled = idle;
-    $("skip-label").textContent = t(timer.phase === "focus" ? "pomo.skip.toBreak" : "pomo.skip.toFocus");
+    $("skip-label").textContent = t(timer.phase === "focus" ? "pomodoro.skip.toBreak" : "pomodoro.skip.toFocus");
     $("status").textContent = done ? doneText()
-      : running ? t(timer.phase === "focus" ? "pomo.status.focus" : "pomo.status.break")
-      : paused ? t("pomo.status.paused") : t("pomo.status.idle");
+      : running ? t(timer.phase === "focus" ? "pomodoro.status.focus" : "pomodoro.status.break")
+      : paused ? t("pomodoro.status.paused") : t("pomodoro.status.idle");
 
     // 這一輪的番茄
     const rounds = $("rounds");
@@ -150,7 +152,7 @@
       dots.appendChild(d);
     }
     const label = document.createElement("span");
-    label.textContent = t("pomo.rounds", { n: filled, every: settings.every });
+    label.textContent = t("pomodoro.rounds", { n: filled, every: settings.every });
     rounds.append(dots, label);
 
     // 今天
@@ -171,12 +173,12 @@
     });
     document.querySelectorAll(".preset").forEach((b) => {
       const v = { focus: Number(b.dataset.focus), short: Number(b.dataset.short) };
-      b.textContent = t("pomo.preset", v);
-      b.setAttribute("aria-label", t("pomo.preset.aria", v));
+      b.textContent = t("pomodoro.preset", v);
+      b.setAttribute("aria-label", t("pomodoro.preset.aria", v));
       b.setAttribute("aria-pressed", String(settings.focus === v.focus && settings.short === v.short));
     });
     if (idle) settingsPending = false;
-    $("set-note").textContent = settingsPending ? t("pomo.set.next") : "";
+    $("set-note").textContent = settingsPending ? t("pomodoro.set.next") : "";
     $("opt-auto-break").checked = settings.autoBreak;
     $("opt-auto-focus").checked = settings.autoFocus;
     $("opt-sound").checked = settings.sound;
@@ -211,7 +213,7 @@
         save();
         done = timer.status === "idle" ? ev.was : "";
         render();
-        $("live").textContent = t("pomo.done." + ev.was);
+        $("live").textContent = t("pomodoro.done." + ev.was);
         if (ev.late <= LATE_ALERT) { flash(); alertUser(ev); }
         return;
       }
@@ -354,7 +356,7 @@
     let perm = Notification.permission;
     if (perm === "default") { try { perm = await Notification.requestPermission(); } catch (_) { perm = "denied"; } }
     settings.notify = perm === "granted";
-    if (!settings.notify) { e.target.checked = false; $("opt-note").textContent = t("pomo.notify.denied"); }
+    if (!settings.notify) { e.target.checked = false; $("opt-note").textContent = t("pomodoro.notify.denied"); }
     save();
   });
   $("opt-wake").addEventListener("change", (e) => {

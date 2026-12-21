@@ -174,5 +174,7 @@
     }
   }
 
-  root.ImageCompress = { compress, detectFormats, LOSSY, EXT, MAX_PIXELS };
-})(window);
+  const api = { compress, detectFormats, LOSSY, EXT, MAX_PIXELS };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.PotatoKit.tools.imageCompress = api;
+})(typeof window !== "undefined" ? window : globalThis);

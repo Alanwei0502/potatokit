@@ -23,10 +23,13 @@
 
 ```
 index.html                 首頁（工具清單、安裝 App 提示）
+404.html                   找不到頁面（GitHub Pages 自動使用）
+sitemap.xml                給搜尋引擎的網址清單
 manifest.webmanifest       PWA 設定（App 名稱、圖示、顏色）
 sw.js                      Service Worker（離線快取）
 assets/
   style.css                共用樣式與品牌色（貼紙卡通風格，自動支援深色模式）
+  home.css                 首頁專用樣式（主視覺、工具卡片、分享）
   core.js                  深淺色主題、多語系（繁中／英文）、頁首切換按鈕
   pwa.js                   註冊 Service Worker、安裝按鈕
   home.js                  首頁：卡片展開／收合、長按拖曳排序、分享給朋友
@@ -34,10 +37,16 @@ assets/
   badge.avif / .png        頁首圓形頭像
   og.jpg                   分享到 LINE／Facebook 時的預覽圖（1200×630）
   icons/                   favicon 與 App 圖示
-scripts/                   去背與產生圖示的 Swift 腳本（macOS）
+scripts/
+  check.mjs                一致性檢查（快取清單、版本號、翻譯 key、canonical、sitemap）
+  *.swift                  去背與產生圖示的 Swift 腳本（macOS）
+tests/                     計算核心的單元測試（node --test）
+.githooks/pre-commit       commit 前自動跑測試與檢查（需啟用，見下方）
+.github/workflows/         推上 GitHub 時自動跑測試與檢查
 tools/
   electricity/
     index.html             電費計算頁
+    electricity.css        級距色塊、季節標籤
     rates.js               電價費率（電價調整時只要改這個檔）
     calc.js                計算邏輯
     i18n.js                這個工具的繁中／英文字串
@@ -102,9 +111,29 @@ python3 -m http.server 8000
 - **iPhone（Safari）：** 打開網址 → 點「分享」→「加入主畫面」
 - **Android（Chrome）：** 打開網址 → 點首頁的「安裝 App」按鈕，或選單裡的「安裝應用程式」
 
+## 測試與檢查
+
+不需要安裝任何套件，只要有 Node.js 18 以上：
+
+```bash
+node --test
+```
+
+```bash
+node scripts/check.mjs
+```
+
+- `node --test`：跑 `tests/` 裡的單元測試（電費、分帳、番茄鐘的計算核心）
+- `node scripts/check.mjs`：檢查 `sw.js` 的快取清單有沒有漏檔、網站檔案改了 `VERSION` 有沒有加、繁中與英文翻譯 key 是否一致、HTML／JS 用到的 key 是否都有定義、每頁的 canonical 與 sitemap
+- 啟用 commit 前自動檢查（只要一次）：
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## 更新網站時要注意
 
-App 會先顯示快取的舊版，再在背景下載新版。**每次修改內容後，把 `sw.js` 裡的 `VERSION` 加 1**（例如 `v2` → `v3`），手機上的 App 下次打開時才會換成新版。
+App 會先顯示快取的舊版，再在背景下載新版。**每次修改內容後，把 `sw.js` 裡的 `VERSION` 加 1**（例如 `v2` → `v3`），手機上的 App 下次打開時才會換成新版。忘了也沒關係：`node scripts/check.mjs` 會發現，加上 `--fix` 會自動加 1。
 
 ## 深淺色與多語系
 
@@ -115,15 +144,36 @@ App 會先顯示快取的舊版，再在背景下載新版。**每次修改內�
   - 程式產生的文字：`PotatoKit.t("key", { 變數 })`，字串裡用 `{變數}`
   - 換語言時會觸發 `potatokit:langchange` 事件，工具可以藉此重畫畫面
   - 共用字串在 `assets/core.js`，各工具的字串放在自己資料夾的 `i18n.js`（用 `PotatoKit.add({...})` 註冊）
+  - 工具字串的 key 以工具資料夾名稱開頭，例如 `image-compress.format`、`tool.image-compress.name`
 - 深色模式的樣式寫在 `:root[data-theme="dark"]`，不要用 `prefers-color-scheme`。
+
+## 程式寫法慣例
+
+- **計算核心**（不碰畫面的純邏輯，例如 `calc.js`、`split.js`）用同一種寫法，瀏覽器裡掛在 `PotatoKit.tools.<名稱>`，在 Node 裡用 `require` 載入給測試用：
+
+  ```js
+  (function (root) {
+    // …
+    const api = { … };
+    if (typeof module !== "undefined" && module.exports) module.exports = api;
+    else root.PotatoKit.tools.myTool = api;
+  })(typeof window !== "undefined" ? window : globalThis);
+  ```
+
+- **儲存 key**：`localStorage` 一律用 `potatokit.<工具資料夾名稱>.vN`；資料格式不相容時把 `vN` 加 1。改名時在 `assets/core.js` 的搬移清單加一筆，舊資料才不會不見。
+- **HTML**：一組單選（`.segmented`）有文字標題時用 `<fieldset class="field">` 加 `<legend class="label">`；可左右捲動的表格包在 `<div class="table-wrap" tabindex="0" role="region" aria-labelledby="…">`；裝飾用的 emoji 加 `aria-hidden="true"`。
+- **表單**：網站沒有後端，`assets/core.js` 會擋掉所有 `<form>` 的送出，不用再寫 `onsubmit`。
+- **樣式**：只有某個頁面用到的樣式放在那個頁面自己的 css，`assets/style.css` 只放共用的。
 
 ## 新增一個工具
 
-1. 建立資料夾 `tools/<工具名稱>/`，複製 `tools/electricity/index.html` 的 `<head>` 與頁首、頁尾（`core.js` 要在 `<head>` 同步載入）
-2. 在首頁 `index.html` 的 `.tool-grid` 加一張 `<a class="tool-card">` 卡片
-3. 新增 `tools/<工具名稱>/i18n.js` 放繁中與英文字串，並在首頁卡片與 `assets/core.js` 加上工具名稱的翻譯
-4. 把新工具的檔案加進 `sw.js` 的 `PRECACHE` 清單，並把 `VERSION` 加 1
-5. （選用）在 `manifest.webmanifest` 的 `shortcuts` 加一筆，長按 App 圖示就能直接跳到這個工具
+1. 建立資料夾 `tools/<工具名稱>/`，複製 `tools/electricity/index.html` 的 `<head>` 與頁首、頁尾（`core.js` 要在 `<head>` 同步載入），改好 canonical 與 og:url
+2. 在首頁 `index.html` 的 `.tool-grid` 加一張 `.tool-card` 卡片
+3. 新增 `tools/<工具名稱>/i18n.js` 放繁中與英文字串（key 以 `<工具名稱>.` 開頭），並在首頁卡片與 `assets/core.js` 加上工具名稱的翻譯（`tool.<工具名稱>.name`）
+4. 把新工具的檔案加進 `sw.js` 的 `PRECACHE` 清單，並在 `sitemap.xml` 加一筆
+5. 計算核心寫測試放在 `tests/<工具名稱>.test.js`
+6. （選用）在 `manifest.webmanifest` 的 `shortcuts` 加一筆，長按 App 圖示就能直接跳到這個工具
+7. 執行 `node --test` 和 `node scripts/check.mjs --fix`，有漏的會列出來，`VERSION` 會自動加 1
 
 ## 電價資料
 
