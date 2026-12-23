@@ -18,6 +18,7 @@
 | 🔳 QR Code 產生器 | `tools/qrcode/` | 網址／文字、Wi‑Fi、電話、Email 轉 QR Code；容錯等級、方塊／圓點、顏色、中間 Logo；PNG／SVG 下載、複製、列印；自寫編碼器，離線可用 |
 | 🖼️ 圖片壓縮 | `tools/image-compress/` | 在瀏覽器內壓縮、縮小、轉檔（JPEG／WebP／AVIF／PNG），可指定檔案大小、批次下載 ZIP、前後比較，圖片不上傳 |
 | 📶 網路速度測試 | `tools/speedtest/` | 測量延遲、抖動、下載與上傳速度（連到 Cloudflare 公開測速伺服器），保留最近 20 筆紀錄 |
+| 📢 手機舉牌 | `tools/sign/` | 全螢幕大字或跑馬燈，字自動放到最大並平均斷行；橫拿時由網頁自己轉向（不受直向鎖定影響）；8 種配色、閃爍、舉牌時螢幕保持亮著 |
 
 ## 目錄結構
 
@@ -70,6 +71,12 @@ tools/
     render.js              繪製成 SVG／Canvas（方塊、圓點、Logo）
     i18n.js                這個工具的繁中／英文字串
     app.js                 畫面互動
+  sign/
+    index.html             手機舉牌頁
+    sign.css               預覽、全螢幕牌子、顏色選項樣式
+    sign.js                斷行、找最大字級、跑馬燈速度
+    i18n.js                這個工具的繁中／英文字串
+    app.js                 畫面互動、全螢幕、螢幕保持亮著
   image-compress/
     index.html             圖片壓縮頁
     image.css              拖放區、清單、前後比較樣式
@@ -123,7 +130,7 @@ node --test
 node scripts/check.mjs
 ```
 
-- `node --test`：跑 `tests/` 裡的單元測試（電費、分帳、番茄鐘的計算核心）
+- `node --test`：跑 `tests/` 裡的單元測試（電費、分帳、番茄鐘、手機舉牌的計算核心）
 - `node scripts/check.mjs`：檢查 `sw.js` 的快取清單有沒有漏檔、網站檔案改了 `VERSION` 有沒有加、繁中與英文翻譯 key 是否一致、HTML／JS 用到的 key 是否都有定義、每頁的 canonical 與 sitemap
 - 啟用 commit 前自動檢查（只要一次）：
 

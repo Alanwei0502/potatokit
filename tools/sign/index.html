@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="sign.title">手機舉牌｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: sign.desc" content="把手機變成全螢幕大字牌或跑馬燈：接機、應援、在吵鬧的地方叫人都好用。自動放到最大，螢幕不會暗掉，離線也能用。">
+  <meta name="theme-color" content="#2f2c2a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PotatoKit 馬鈴薯工具箱">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:url" content="https://alanwei0502.github.io/potatokit/tools/sign/">
+  <meta property="og:title" content="手機舉牌｜PotatoKit 馬鈴薯工具箱">
+  <meta property="og:description" content="把手機變成全螢幕大字牌或跑馬燈：接機、應援、在吵鬧的地方叫人都好用。自動放到最大，螢幕不會暗掉，離線也能用。">
+  <meta property="og:image" content="https://alanwei0502.github.io/potatokit/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PotatoKit 馬鈴薯工具箱：戴安全帽、提工具箱的馬鈴薯吉祥物">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://alanwei0502.github.io/potatokit/tools/sign/">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../assets/icons/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="PotatoKit">
+  <script src="../../assets/core.js"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="sign.css">
+  <script src="../../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand back" href="../../" data-i18n-attr="aria-label: nav.home" aria-label="回馬鈴薯工具箱首頁"><picture><source srcset="../../assets/badge.avif" type="image/avif"><img src="../../assets/badge.png" alt="" width="128" height="128"></picture><span>Potato<span class="kit">Kit</span></span></a>
+      <span class="crumb" data-i18n="tool.sign.name">手機舉牌</span>
+      <div class="header-actions" data-header-actions></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title"><span class="tool-icon" aria-hidden="true">📢</span><h1 data-i18n="tool.sign.name">手機舉牌</h1></div>
+    <p class="lead" data-i18n="sign.lead">接機、應援、隔著人群叫朋友。字打好，手機舉高，不用喊到沙啞。</p>
+
+    <div class="sign-layout">
+      <form class="card sign-content" autocomplete="off">
+        <div class="field">
+          <label for="text" data-i18n="sign.text">要舉什麼字</label>
+          <textarea id="text" rows="2" maxlength="100" data-i18n-attr="placeholder: sign.text.ph" placeholder="例如 歡迎王小明" spellcheck="false" aria-describedby="text-count"></textarea>
+          <div class="hint" id="text-count"></div>
+        </div>
+        <div class="field" role="group" aria-labelledby="quick-label">
+          <div class="label" id="quick-label" data-i18n="sign.quick">懶得打就點一個</div>
+          <div class="chips" id="chips">
+            <button type="button" class="chip" data-i18n="sign.quick.1">我在這裡！</button>
+            <button type="button" class="chip" data-i18n="sign.quick.2">歡迎回家</button>
+            <button type="button" class="chip" data-i18n="sign.quick.3">安可！安可！</button>
+            <button type="button" class="chip" data-i18n="sign.quick.4">生日快樂 🎂</button>
+            <button type="button" class="chip" data-i18n="sign.quick.5">借過，謝謝</button>
+          </div>
+        </div>
+      </form>
+
+      <section class="card sign-preview">
+        <h2 data-i18n="sign.preview">預覽</h2>
+        <div class="preview-box sign-board" id="preview" aria-hidden="true"><div class="sign-stage"></div></div>
+        <button type="button" class="btn sign-go" id="show" data-i18n="sign.show">📢 舉牌</button>
+        <p class="hint" data-i18n="sign.show.hint">把手機亮度調到最高，遠處看得更清楚。</p>
+      </section>
+
+      <form class="card sign-options">
+        <h2 data-i18n="sign.style">樣子</h2>
+        <fieldset class="field" id="field-mode">
+          <legend class="label" data-i18n="sign.mode">顯示方式</legend>
+          <div class="segmented">
+            <input type="radio" name="mode" id="mode-still" value="still" checked><label for="mode-still" data-i18n="sign.mode.still">大字</label>
+            <input type="radio" name="mode" id="mode-scroll" value="scroll"><label for="mode-scroll" data-i18n="sign.mode.scroll">跑馬燈</label>
+          </div>
+        </fieldset>
+        <fieldset class="field" id="field-speed">
+          <legend class="label" data-i18n="sign.speed">速度</legend>
+          <div class="segmented">
+            <input type="radio" name="speed" id="speed-slow" value="slow"><label for="speed-slow" data-i18n="sign.speed.slow">慢</label>
+            <input type="radio" name="speed" id="speed-normal" value="normal" checked><label for="speed-normal" data-i18n="sign.speed.normal">普通</label>
+            <input type="radio" name="speed" id="speed-fast" value="fast"><label for="speed-fast" data-i18n="sign.speed.fast">快</label>
+          </div>
+        </fieldset>
+        <fieldset class="field" id="field-hold">
+          <legend class="label" data-i18n="sign.hold">手機怎麼拿</legend>
+          <div class="segmented">
+            <input type="radio" name="hold" id="hold-landscape" value="landscape" checked><label for="hold-landscape" data-i18n="sign.hold.landscape">橫拿</label>
+            <input type="radio" name="hold" id="hold-portrait" value="portrait"><label for="hold-portrait" data-i18n="sign.hold.portrait">直拿</label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend class="label" data-i18n="sign.color">顏色</legend>
+          <div class="swatches">
+            <label class="swatch"><input type="radio" name="color" value="night" checked><span class="swatch-face" data-color="night" aria-hidden="true">字</span><span class="visually-hidden" data-i18n="sign.color.night">黑底黃字</span></label>
+            <label class="swatch"><input type="radio" name="color" value="white"><span class="swatch-face" data-color="white" aria-hidden="true">字</span><span class="visually-hidden" data-i18n="sign.color.white">黑底白字</span></label>
+            <label class="swatch"><input type="radio" name="color" value="paper"><span class="swatch-face" data-color="paper" aria-hidden="true">字</span><span class="visually-hidden" data-i18n="sign.color.paper">白底黑字</span></label>
+            <label class="swatch"><input type="radio" name="color" value="hat"><span class="swatch-face" data-color="hat" aria-hidden="true">字</span><span class="visually-hidden" data-i18n="sign.color.hat">黃底黑字</span></label>
+            <label class="swatch"><input type="radio" name="color" value="red"><span class="swatch-face" data-color="red" aria-hidden="true">字</span><span class="visually-hidden" data-i18n="sign.color.red">紅底白字</span></label>
+            <label class="swatch"><input type="radio" name="color" value="green"><span class="swatch-face" data-color="green" aria-hidden="true">字</span><span class="visually-hidden" data-i18n="sign.color.green">黑底綠字</span></label>
+            <label class="swatch"><input type="radio" name="color" value="pink"><span class="swatch-face" data-color="pink" aria-hidden="true">字</span><span class="visually-hidden" data-i18n="sign.color.pink">黑底粉紅字</span></label>
+            <label class="swatch"><input type="radio" name="color" value="blue"><span class="swatch-face" data-color="blue" aria-hidden="true">字</span><span class="visually-hidden" data-i18n="sign.color.blue">藍底白字</span></label>
+          </div>
+        </fieldset>
+        <label class="check" id="row-flash"><input type="checkbox" id="flash"><span data-i18n="sign.flash">閃爍（底色和字色每秒對調一次）</span></label>
+      </form>
+    </div>
+
+    <section class="card about">
+      <h2 data-i18n="sign.about">小提醒</h2>
+      <ul class="about-list">
+        <li data-i18n="sign.about.1">舉牌時點一下畫面會出現「收起來」；電腦按 Esc 也可以。</li>
+        <li data-i18n="sign.about.2">選「橫拿」時字會自動轉向，手機鎖定直向也沒關係，把手機往左轉橫就好。</li>
+        <li data-i18n="sign.about.3">字越少越大。跑馬燈適合放長一點的句子。</li>
+        <li data-i18n="sign.about.4">開車時別用，看演唱會也記得別擋到後面的人。</li>
+        <li data-i18n="sign.about.5">打的字只存在這台裝置的瀏覽器裡，不會上傳。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
+
+  <!-- 全螢幕的牌子 -->
+  <div class="sign-full sign-board" id="full" role="dialog" aria-modal="true" aria-labelledby="full-text" tabindex="-1" hidden>
+    <p class="visually-hidden" id="full-text"></p>
+    <div class="sign-frame" id="frame">
+      <div class="sign-stage" aria-hidden="true"></div>
+      <button type="button" class="btn sign-close" id="close" data-i18n="sign.close">收起來</button>
+    </div>
+  </div>
+
+  <script src="sign.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

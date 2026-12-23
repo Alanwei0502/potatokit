@@ -1,0 +1,129 @@
+/* 手機舉牌（沿用 PotatoKit 貼紙風格） */
+
+/* 手機：文字 → 預覽 → 樣子；桌機：預覽在右邊跟著 */
+.sign-layout { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.sign-layout > .card { margin: 0; }
+@media (min-width: 760px) {
+  .sign-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas: "content preview" "options preview";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .sign-content { grid-area: content; }
+  .sign-options { grid-area: options; }
+  .sign-preview { grid-area: preview; position: sticky; top: calc(var(--sticky-top, 0px) + 18px); }
+}
+.about { margin-top: 18px; }
+.sign-options .field:last-child, .sign-content .field:last-child { margin-bottom: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2.5px solid var(--outline);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: 700 0.92rem var(--font-body);
+  cursor: pointer;
+  box-shadow: var(--pop-sm);
+}
+.chip:active { transform: translate(2px, 2px); box-shadow: none; }
+
+/* 顏色：用真正的底色和字色當選項 */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
+.swatch { position: relative; cursor: pointer; }
+.swatch input { position: absolute; opacity: 0; pointer-events: none; }
+.swatch-face {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border: 2.5px solid var(--outline);
+  border-radius: 12px;
+  background: var(--sign-bg);
+  color: var(--sign-fg);
+  font: 900 1.25rem var(--font-display);
+}
+[data-theme="dark"] .swatch-face { border-color: var(--muted); }
+.swatch input:checked + .swatch-face { box-shadow: 0 0 0 3px var(--surface), 0 0 0 7px var(--hat-deep); }
+.swatch input:focus-visible + .swatch-face { outline: 3px solid var(--toolbox); outline-offset: 8px; }
+
+/* 預覽 */
+.sign-preview { text-align: center; }
+.sign-preview h2 { text-align: left; }
+.preview-box {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 19 / 9;
+  margin: 0 auto 14px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 16px;
+}
+.preview-box[data-hold="portrait"] { width: 150px; aspect-ratio: 9 / 19; }
+.preview-box.is-empty .sign-stage { opacity: 0.45; }
+.sign-go { width: 100%; font-size: 1.25rem; min-height: 58px; }
+
+/* ---- 牌子本身（預覽和全螢幕共用） ---- */
+.sign-board { background: var(--sign-bg); color: var(--sign-fg); }
+.sign-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.sign-stage.is-rotated { transform: translate(-50%, -50%) rotate(90deg); }
+.sign-line, .sign-run, .sign-measure {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0;
+  white-space: pre;
+}
+.sign-line { height: 1.15em; line-height: 1.15; }
+.sign-run { position: absolute; left: 0; top: 50%; line-height: 1.15; margin-top: -0.575em; will-change: transform; }
+.sign-measure { position: absolute; left: 0; top: 0; visibility: hidden; font-size: 100px; pointer-events: none; }
+
+/* 一秒對調一次，低於光敏性癲癇的安全上限（每秒 3 次） */
+.sign-board.is-flash { animation: sign-flash 2s steps(1) infinite; }
+@keyframes sign-flash { 50% { background: var(--sign-fg); color: var(--sign-bg); } }
+
+/* ---- 全螢幕 ---- */
+.sign-full {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sign-full[hidden] { display: none; }
+.sign-full:focus { outline: none; }
+.sign-frame { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.sign-full .sign-stage { overflow: visible; }
+.sign-close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  background: #fff;
+  color: #241c17;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.sign-full.show-ui .sign-close { opacity: 1; pointer-events: auto; }
+.sign-close:focus-visible { opacity: 1; }
+/* 字轉 90 度時，按鈕的字也跟著轉 */
+.is-rotated + .sign-close { writing-mode: vertical-rl; text-orientation: sideways; padding: 20px 9px; }
+html.sign-open { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sign-board.is-flash { animation: none; }
+  #row-flash { display: none; }
+}

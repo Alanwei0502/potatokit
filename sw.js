@@ -1,6 +1,6 @@
 // PotatoKit Service Worker：預先快取所有檔案，離線也能開。
 // 每次修改網站內容後，把 VERSION 加 1，手機上的 App 才會抓到新版。
-const VERSION = "v31";
+const VERSION = "v32";
 const CACHE = `potatokit-${VERSION}`;
 
 // 路徑相對於 sw.js 所在位置（網站根目錄），在 GitHub Pages 子路徑下也能用
@@ -59,6 +59,12 @@ const PRECACHE = [
   "tools/pomodoro/pomodoro.js",
   "tools/pomodoro/i18n.js",
   "tools/pomodoro/app.js",
+  "tools/sign/",
+  "tools/sign/index.html",
+  "tools/sign/sign.css",
+  "tools/sign/sign.js",
+  "tools/sign/i18n.js",
+  "tools/sign/app.js",
 ];
 
 self.addEventListener("install", (event) => {
