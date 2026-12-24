@@ -114,6 +114,8 @@ window.PotatoKit.add({
     "todo.image.fail": "圖片做不出來，請再試一次。",
 
     "todo.about": "小提醒",
+    "todo.growth.new": "剛加的",
+    "todo.growth.days": "放 {n} 天",
     "todo.about.1": "放 3 天冒小芽，7 天長一叢，14 天長滿，馬鈴薯會來問你要拿它怎麼辦。",
     "todo.about.2": "幫你挑的時候，放越久的越容易被挑中。沒填要多久的，馬鈴薯當作都做得完。",
     "todo.about.3": "挑好之後只能換一次，而且你說有多少時間，那段時間內就都是它。",
@@ -234,6 +236,8 @@ window.PotatoKit.add({
     "todo.image.fail": "Couldn't make the picture. Please try again.",
 
     "todo.about": "Good to know",
+    "todo.growth.new": "Just added",
+    "todo.growth.days": "{n} days",
     "todo.about.1": "Tasks sprout after 3 days, get bushy after 7 and are fully sprouted after 14. Then the potato asks what you want to do about it.",
     "todo.about.2": "Older tasks are more likely to be picked. If you haven't said how long a task takes, the potato assumes it fits.",
     "todo.about.3": "You can swap a pick once. After that, it's your task for as long as you said you had.",

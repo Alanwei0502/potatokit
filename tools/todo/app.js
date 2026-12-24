@@ -407,6 +407,17 @@
   });
   document.querySelectorAll("dialog [data-close]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
 
+  // ---------- 小提醒：同一顆馬鈴薯放久了的樣子 ----------
+  function renderGrowth() {
+    $("growth").textContent = "";
+    [0, ...Todo.SPROUT_DAYS].forEach((n, stage) => {
+      const li = el("li");
+      li.innerHTML = Potato.potato(6, stage);
+      li.append(el("span", "", n ? t("todo.growth.days", { n }) : t("todo.growth.new")));
+      $("growth").append(li);
+    });
+  }
+
   // ---------- 畫面 ----------
   function render() {
     const now = Date.now();
@@ -425,7 +436,9 @@
   document.addEventListener("potatokit:langchange", () => {
     $("add-warn").textContent = $("pick-none").textContent = "";
     hideToast();
+    renderGrowth();
     render();
   });
+  renderGrowth();
   refresh();
 })();
