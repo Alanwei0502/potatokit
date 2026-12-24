@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="todo.title">懶人待辦｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: todo.desc" content="給懶人的待辦清單：事情放太久會發芽，不知道先做哪件就讓馬鈴薯挑，做完變成收成。整段文字貼上就變清單，資料只存在你的裝置，離線也能用。">
+  <meta name="theme-color" content="#2f2c2a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PotatoKit 馬鈴薯工具箱">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:url" content="https://alanwei0502.github.io/potatokit/tools/todo/">
+  <meta property="og:title" content="懶人待辦｜PotatoKit 馬鈴薯工具箱">
+  <meta property="og:description" content="給懶人的待辦清單：事情放太久會發芽，不知道先做哪件就讓馬鈴薯挑，做完變成收成。整段文字貼上就變清單，資料只存在你的裝置，離線也能用。">
+  <meta property="og:image" content="https://alanwei0502.github.io/potatokit/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PotatoKit 馬鈴薯工具箱：戴安全帽、提工具箱的馬鈴薯吉祥物">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://alanwei0502.github.io/potatokit/tools/todo/">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../assets/icons/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="PotatoKit">
+  <script src="../../assets/core.js"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="todo.css">
+  <script src="../../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand back" href="../../" data-i18n-attr="aria-label: nav.home" aria-label="回馬鈴薯工具箱首頁"><picture><source srcset="../../assets/badge.avif" type="image/avif"><img src="../../assets/badge.png" alt="" width="128" height="128"></picture><span>Potato<span class="kit">Kit</span></span></a>
+      <span class="crumb" data-i18n="tool.todo.name">懶人待辦</span>
+      <div class="header-actions" data-header-actions></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title"><span class="tool-icon" aria-hidden="true">🌱</span><h1 data-i18n="tool.todo.name">懶人待辦</h1></div>
+    <p class="lead" data-i18n="todo.lead">把事情丟給馬鈴薯記。放太久會發芽，做完了就收成。</p>
+
+    <form class="card" id="add-form" autocomplete="off">
+      <label class="visually-hidden" for="new-text" data-i18n="todo.add.label">要做什麼</label>
+      <div class="add-row">
+        <input type="text" id="new-text" enterkeyhint="done" data-i18n-attr="placeholder: todo.add.ph" placeholder="要做什麼？">
+        <button type="submit" class="btn" data-i18n="todo.add.btn">加入</button>
+      </div>
+      <button type="button" class="link-btn" id="paste-open" data-i18n="todo.paste.open">📋 貼上一段文字，變成清單</button>
+      <p class="note" id="add-warn" role="alert"></p>
+      <p class="note" id="save-warn" role="alert"></p>
+    </form>
+
+    <section class="card ask" id="ask" aria-labelledby="ask-title" hidden>
+      <div class="ask-potato" id="ask-potato"></div>
+      <div>
+        <h2 id="ask-title"></h2>
+        <p class="ask-text" id="ask-text"></p>
+        <div class="ask-actions">
+          <button type="button" class="btn" id="ask-now" data-i18n="todo.ask.now">現在就做</button>
+          <button type="button" class="btn btn-ghost" id="ask-split" data-i18n="todo.ask.split">拆小一點</button>
+          <button type="button" class="btn btn-ghost" id="ask-drop" data-i18n="todo.ask.drop">算了，刪掉</button>
+          <button type="button" class="link-btn" id="ask-later" data-i18n="todo.ask.later">再放一下</button>
+        </div>
+        <p class="hint" id="ask-more"></p>
+      </div>
+    </section>
+
+    <form class="card" id="pick-card" hidden>
+      <h2 data-i18n="todo.pick">不知道先做哪件？</h2>
+      <div id="pick-choose">
+        <fieldset class="field">
+          <legend class="label" data-i18n="todo.pick.time">你現在有多少時間</legend>
+          <div class="segmented minutes">
+            <input type="radio" name="minutes" id="min-5" value="5"><label for="min-5" data-i18n="todo.size.5">5 分鐘</label>
+            <input type="radio" name="minutes" id="min-15" value="15"><label for="min-15" data-i18n="todo.size.15">15 分鐘</label>
+            <input type="radio" name="minutes" id="min-30" value="30" checked><label for="min-30" data-i18n="todo.size.30">30 分鐘</label>
+            <input type="radio" name="minutes" id="min-60" value="60"><label for="min-60" data-i18n="todo.size.60">1 小時</label>
+            <input type="radio" name="minutes" id="min-120" value="120"><label for="min-120" data-i18n="todo.size.120">2 小時</label>
+            <input type="radio" name="minutes" id="min-180" value="180"><label for="min-180" data-i18n="todo.size.180">3 小時</label>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn" data-i18n="todo.pick.go">🥔 幫我挑一件</button>
+        <p class="hint" id="pick-none" aria-live="polite"></p>
+      </div>
+      <div id="pick-current" hidden>
+        <p id="pick-current-text"></p>
+        <button type="submit" class="btn" data-i18n="todo.pick.resume">好啦，去做</button>
+      </div>
+    </form>
+
+    <section class="card">
+      <h2 id="list-title" tabindex="-1"><span data-i18n="todo.list">還沒做的</span> <span class="count" id="open-count"></span></h2>
+      <p class="hint list-hint" id="list-hint" data-i18n="todo.list.hint">做完了就點馬鈴薯收成。點文字可以修改。</p>
+      <ul class="todos" id="todos"></ul>
+      <p class="empty" id="list-empty" hidden></p>
+    </section>
+
+    <section class="card result-card" id="harvest">
+      <h2 data-i18n="todo.harvest">收成</h2>
+      <fieldset class="field">
+        <legend class="visually-hidden" data-i18n="todo.harvest.week">看哪一週</legend>
+        <div class="segmented">
+          <input type="radio" name="week" id="week-0" value="0" checked><label for="week-0" data-i18n="todo.harvest.this">這週</label>
+          <input type="radio" name="week" id="week-1" value="-1"><label for="week-1" data-i18n="todo.harvest.last">上週</label>
+        </div>
+      </fieldset>
+      <div class="result-total"><span class="amount" id="harvest-n">0</span><span class="unit" id="harvest-unit"></span></div>
+      <p class="harvest-note" id="harvest-note"></p>
+      <div class="basket" id="basket"></div>
+      <div class="harvest-actions">
+        <button type="button" class="btn" id="image-open" data-i18n="todo.image.open">做成圖片</button>
+        <span class="hint" id="harvest-total"></span>
+      </div>
+      <details id="done-box">
+        <summary data-i18n="todo.done.list">看做完了哪些</summary>
+        <ul class="done-list" id="done-list"></ul>
+      </details>
+    </section>
+
+    <section class="card about">
+      <h2 data-i18n="todo.about">小提醒</h2>
+      <ul class="about-list">
+        <li data-i18n="todo.about.1">放 3 天冒小芽，7 天長一叢，14 天長滿，馬鈴薯會來問你要拿它怎麼辦。</li>
+        <li data-i18n="todo.about.2">幫你挑的時候，放越久的越容易被挑中。沒填要多久的，馬鈴薯當作都做得完。</li>
+        <li data-i18n="todo.about.3">挑好之後只能換一次，而且你說有多少時間，那段時間內就都是它。</li>
+        <li data-i18n="todo.about.4">一週從星期一開始算。做完的事保留到下週結束，之後只留數量。</li>
+        <li data-i18n="todo.about.5">資料只存在這台裝置的瀏覽器裡，不會上傳，也不會同步到別台。清除瀏覽資料就會不見；用 iPhone 的話，建議加到主畫面，太久沒開才不會被 Safari 清掉。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
+
+  <div class="toast" id="toast" hidden>
+    <span class="toast-potato" id="toast-potato"></span>
+    <span id="toast-text" role="status"></span>
+    <button type="button" class="link-btn" id="toast-undo" data-i18n="todo.undo">復原</button>
+  </div>
+
+  <!-- 只看這一件 -->
+  <dialog class="focus" id="focus" aria-labelledby="focus-text">
+    <p class="focus-lead" id="focus-lead"></p>
+    <div class="focus-potato" id="focus-potato"></div>
+    <h2 id="focus-text"></h2>
+    <p class="focus-meta" id="focus-meta"></p>
+    <div class="focus-actions">
+      <button type="button" class="btn" id="focus-done" data-i18n="todo.focus.done">做完了，收成</button>
+      <button type="button" class="btn btn-ghost" id="focus-again" data-i18n="todo.focus.again">換一件（只有一次）</button>
+      <button type="button" class="link-btn" id="focus-close" data-i18n="todo.focus.close">先回清單</button>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="paste" aria-labelledby="paste-title">
+    <h2 id="paste-title" data-i18n="todo.paste.title">貼上，剩下的交給馬鈴薯</h2>
+    <div class="field">
+      <label for="paste-text" data-i18n="todo.paste.label">LINE 訊息、會議記錄、筆記都可以</label>
+      <textarea id="paste-text" rows="5" spellcheck="false" data-i18n-attr="placeholder: todo.paste.ph" placeholder="1. 訂餐廳&#10;2. 買牛奶、繳電費"></textarea>
+    </div>
+    <ul class="paste-list" id="paste-list"></ul>
+    <p class="hint" id="paste-hint" aria-live="polite"></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="paste-add"></button>
+      <button type="button" class="btn btn-ghost" data-close data-i18n="todo.cancel">先不要</button>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="split" aria-labelledby="split-title">
+    <h2 id="split-title"></h2>
+    <div class="field">
+      <label for="split-text" data-i18n="todo.split.label">拆成幾個小步驟，一行一個</label>
+      <textarea id="split-text" rows="5" data-i18n-attr="placeholder: todo.split.ph" placeholder="第一步小到不好意思不做，例如：把檔案打開"></textarea>
+      <p class="hint" data-i18n="todo.split.hint">原本那件會換成這幾件，重新開始算天數。</p>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="split-ok" data-i18n="todo.split.ok">拆好了</button>
+      <button type="button" class="btn btn-ghost" data-close data-i18n="todo.cancel">先不要</button>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="image" aria-labelledby="image-title">
+    <h2 id="image-title" data-i18n="todo.image.title">收成圖</h2>
+    <img id="image-img" width="1080" height="1350" alt="">
+    <p class="hint" id="image-hint" data-i18n="todo.image.hint">圖上只有數量，不會寫出你做了什麼。</p>
+    <div class="sheet-actions">
+      <button type="button" class="btn" id="image-share" data-i18n="todo.image.share" hidden>分享</button>
+      <button type="button" class="btn btn-ghost" id="image-save" data-i18n="todo.image.save">下載圖片</button>
+      <button type="button" class="link-btn" data-close data-i18n="todo.close">關閉</button>
+    </div>
+  </dialog>
+
+  <script src="todo.js"></script>
+  <script src="potato.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

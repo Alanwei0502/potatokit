@@ -63,6 +63,12 @@
       "short_name": "抽獎",
       "url": "tools/draw/",
       "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "懶人待辦",
+      "short_name": "待辦",
+      "url": "tools/todo/",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
