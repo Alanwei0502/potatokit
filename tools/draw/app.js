@@ -7,25 +7,22 @@
   const fmt = (n) => n.toLocaleString(PK.locale());
 
   // ---------- 狀態 ----------
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (_) {}
+  const store = Draw.createStore(() => localStorage, KEY, (ok) => {
+    // 大螢幕會蓋住設定頁，兩邊都要看得到
+    $("save-warn").textContent = $("stage-warn").textContent = ok ? "" : t("draw.save.fail");
+  });
+  let saved = store.load();
   if (!saved) {
     saved = { prizes: [["p1", "draw.prize.default.1", "3"], ["p2", "draw.prize.default.2", "2"], ["p3", "draw.prize.default.3", "1"]]
       .map(([id, name, count]) => ({ id, name: t(name), count })) };
   }
   const s = Draw.clampState(saved);
-  let saveTimer = 0;
-  function save() {
-    clearTimeout(saveTimer);
-    let ok = true;
-    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (_) { ok = false; }
-    $("save-warn").textContent = ok ? "" : t("draw.save.fail");
-  }
+  const save = () => store.save(s);
   // 打字時不用每個字都存；抽獎一律馬上存
-  const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 250); };
-  window.addEventListener("pagehide", save);
+  const saveSoon = () => store.saveSoon(s);
+  window.addEventListener("pagehide", store.flush);
 
-  const prizeName = (p) => p.name.trim() || t("draw.prize.n", { n: s.prizes.indexOf(p) + 1 });
+  const prizeName = (p) => p.name.trim() || t("draw.prize.n", { n: Draw.prizeNo(s, p) });
   const el = (tag, className, text) => {
     const n = document.createElement(tag);
     if (className) n.className = className;
@@ -45,7 +42,9 @@
     const max = fmt(Draw.MAX_PEOPLE);
     const r = numbers ? Draw.parseNumbers(s.from, s.to, s.skip) : Draw.parseNames(s.names);
     let text;
-    if (r.error === "big") text = t("draw.count.big", { max });
+    $("skip-error").textContent = r.bad && r.bad.length ? t("draw.skip.bad", { text: r.bad.join(PK.lang === "en" ? ", " : "、") }) : "";
+    if (r.error === "bad") text = t("draw.count.bad");
+    else if (r.error === "big") text = t("draw.count.big", { max });
     else if (!r.people.length) text = t("draw.count.none");
     else {
       text = t(numbers ? "draw.count.numbers" : "draw.count", { n: fmt(r.people.length) });
@@ -54,18 +53,24 @@
       if (r.skipped) text += t("draw.count.skipped", { n: fmt(r.skipped) });
     }
     $("people-count").textContent = text;
-    renderOpen(r.people);
+    renderOpen(r.people, !!(r.bad && r.bad.length));
   }
-  function renderOpen(people) {
+  function renderOpen(people, skipBad) {
     const slots = s.prizes.reduce((n, p) => n + Draw.countOf(p), 0);
     // 加碼獎不佔一般獎的人數，只看一般獎夠不夠
     const normal = s.prizes.filter((p) => !p.all && Draw.remaining(s, p.id) > 0);
     const need = normal.reduce((n, p) => n + Draw.remaining(s, p.id), 0);
     const left = normal.length ? Draw.eligible(s, normal[0].id, people).length : 0;
-    $("open").disabled = !people.length || !slots;
+    const few = s.prizes.find((p) => p.all && Draw.remaining(s, p.id) > Draw.eligible(s, p.id, people).length);
+    // 填錯的先擋下來，不然會少抽一個獎，或抽到不該抽的號碼。名額填 0 是刻意不抽，可以
+    const wrong = s.prizes.find((p) => !["", "zero"].includes(Draw.countProblem(p)));
+    $("open").disabled = !people.length || !slots || skipBad || !!wrong;
     $("open-hint").textContent = !people.length ? t("draw.open.nopeople")
+      : skipBad ? t("draw.open.skip")
+      : wrong ? t("draw.open.count", { prize: prizeName(wrong) })
       : !slots ? t("draw.open.noprizes")
       : need > left ? t("draw.open.short", { slots: fmt(need), n: fmt(left) })
+      : few ? t("draw.open.short.bonus", { prize: prizeName(few), slots: fmt(Draw.remaining(s, few.id)), n: fmt(Draw.eligible(s, few.id, people).length) })
       : t("draw.open.hint");
   }
   document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener("change", () => { s.mode = r.value; save(); renderPeople(); }));
@@ -87,7 +92,7 @@
       name.type = "text";
       name.maxLength = Draw.MAX_NAME;
       name.value = p.name;
-      name.placeholder = t("draw.prize.n", { n: i + 1 });
+      name.placeholder = t("draw.prize.n", { n: Draw.prizeNo(s, p) });
       name.setAttribute("aria-label", t("draw.prize.name", { n: i + 1 }));
 
       const countBox = el("div", "prize-count");
@@ -100,7 +105,7 @@
       unit.setAttribute("aria-hidden", "true");
       countBox.append(count, unit);
 
-      const drawn = s.winners.some((w) => w.prize === p.id);
+      const drawn = Draw.isDrawn(s, p.id);
       const x = el("button", "prize-x", "×");
       x.type = "button";
       x.disabled = drawn;   // 已經抽過的獎不能刪，否則得獎紀錄會跟著不見
@@ -109,6 +114,7 @@
       const all = el("input");
       all.type = "checkbox";
       all.checked = p.all;
+      all.disabled = drawn;
       check.append(all, el("span", "", t("draw.prize.all")));
       const n = Draw.winnersOf(s, p.id).length;
       const done = el("p", "prize-done", drawn ? t("draw.prize.done", { n }) : "");
@@ -119,9 +125,19 @@
         grip.setAttribute("aria-label", t("draw.prize.move", { prize: prizeName(p) }));
       };
       relabel();
-      name.addEventListener("input", () => { p.name = name.value; saveSoon(); relabel(); renderResults(); });
-      count.addEventListener("input", () => { p.count = count.value; saveSoon(); renderPeople(); renderResults(); });
-      all.addEventListener("change", () => { p.all = all.checked; save(); renderPeople(); });
+      const error = el("p", "note prize-error");
+      error.id = "count-error-" + p.id;
+      error.setAttribute("role", "alert");
+      count.setAttribute("aria-describedby", error.id);
+      const checkCount = () => {
+        const problem = Draw.countProblem(p);
+        error.textContent = problem ? t("draw.prize.count." + problem, { max: Draw.MAX_COUNT }) : "";
+        count.setAttribute("aria-invalid", String(!!problem && problem !== "zero"));
+      };
+      checkCount();
+      name.addEventListener("input", () => { p.name = name.value; saveSoon(); relabel(); renderPeople(); renderResults(); });
+      count.addEventListener("input", () => { p.count = count.value; saveSoon(); checkCount(); renderPeople(); renderResults(); });
+      all.addEventListener("change", () => { Draw.setBonus(s, p.id, all.checked); all.checked = p.all; save(); renderPeople(); });
       x.addEventListener("click", () => {
         s.prizes.splice(s.prizes.indexOf(p), 1);
         if (s.current === p.id) s.current = s.prizes.length ? s.prizes[0].id : "";
@@ -130,7 +146,7 @@
         renderPeople();
         $("add-prize").focus();
       });
-      li.append(grip, name, countBox, x, check, done);
+      li.append(grip, name, countBox, x, error, check, done);
       list.appendChild(li);
     });
     $("add-prize").disabled = $("add-prize-top").disabled = s.prizes.length >= Draw.MAX_PRIZES;
@@ -226,7 +242,7 @@
 
   // ---------- 設定頁：結果 ----------
   function voidTag(w) {
-    return t(w.back ? "draw.voided.back" : Draw.hasWon(s, w.key, w) ? "draw.voided.won" : "draw.voided");
+    return t(w.back && !Draw.isBlocked(s, w.key) ? "draw.voided.back" : Draw.hasWon(s, w.key, w) ? "draw.voided.won" : "draw.voided");
   }
   function renderResults() {
     $("results").hidden = !s.winners.length;
@@ -245,7 +261,15 @@
           const btn = el("button", "link-btn", t(key));
           btn.type = "button";
           btn.setAttribute("aria-label", `${t(key)} ${w.label}`);
-          btn.addEventListener("click", () => { run(); save(); renderSetup(); });
+          btn.addEventListener("click", () => {
+            const at = [...box.querySelectorAll("li")].indexOf(li);
+            run();
+            save();
+            renderSetup();
+            // 清單重畫後，焦點還給同一列，鍵盤才能接著操作
+            const next = box.querySelectorAll("li")[at].querySelector("button:not(:disabled)");
+            if (next) next.focus();
+          });
           li.appendChild(btn);
           return btn;
         };
@@ -301,6 +325,7 @@
   let open = false;
   let fresh = [];         // 剛抽出來的這一批，用黃色標出來
   let roll = null;        // 滾動中：{ end, timer, samples }
+  let fit = null;         // 現在畫面上的格子：{ cells, total, textWidth }
   let minWidth = 0;       // 這一批滾動時的字寬，揭曉後沿用，格子才不會忽然變大變小
   let busyUntil = 0;
   let voiding = null;
@@ -341,11 +366,20 @@
     go.textContent = a.type === "rolling" ? t("draw.stage.rolling")
       : a.type === "start" ? t("draw.stage.start")
       : a.type === "next" ? t("draw.stage.next", { prize: prizeName(a.prize) })
-      : t("draw.stage.finished");
+      : t(Draw.allDrawn(s) ? "draw.stage.finished" : "draw.stage.nobody");
   }
 
+  /** 依照現在的畫面大小調整格子。尺寸都用 em，只要改字級，不必重畫（重畫會重播動畫、丟掉焦點） */
+  function fitBoard() {
+    if (!fit) return;
+    const { cols, size } = Draw.layout(fit.total, fit.textWidth, board.clientWidth, board.clientHeight);
+    fit.cells.style.fontSize = size + "px";
+    // 多留一點點，免得小數誤差讓最後一格被擠到下一行
+    fit.cells.style.width = cols * (fit.textWidth + Draw.CELL.padX) + (cols - 1) * Draw.CELL.gap + 0.01 + "em";
+  }
   function renderBoard() {
     board.textContent = "";
+    fit = null;
     const old = Draw.winnersOf(s, s.current).filter((w) => !fresh.includes(w));
     const now = fresh.filter((w) => !w.void);
     const total = old.length + now.length;
@@ -356,12 +390,10 @@
       return;
     }
     const textWidth = Math.max(minWidth, ...[...old, ...now].map((w) => measure(w.label)));
-    const { cols, size } = Draw.layout(total, textWidth, board.clientWidth, board.clientHeight);
     const cellWidth = textWidth + Draw.CELL.padX;
     const cells = el("div", "cells");
-    cells.style.fontSize = size + "px";
-    // 多留一點點，免得小數誤差讓最後一格被擠到下一行
-    cells.style.width = cols * cellWidth + (cols - 1) * Draw.CELL.gap + 0.01 + "em";
+    fit = { cells, total, textWidth };
+    fitBoard();
     const add = (node) => { node.style.width = cellWidth + "em"; cells.appendChild(node); return node; };
     const winnerCell = (w, isNew) => {
       const b = el("button", isNew ? "cell is-new" : "cell", w.label);
@@ -392,7 +424,7 @@
       [{ transform: "translateY(0)" }, { transform: `translateY(${-steps * Draw.CELL.height}em)` }],
       { duration: ROLL_MS, easing: "cubic-bezier(.3, .6, .3, 1)", fill: "forwards" }
     );
-    anim.currentTime = ROLL_MS - (roll.end - performance.now());   // 滾到一半改變視窗大小：從原本的進度接下去
+    anim.currentTime = ROLL_MS - (roll.end - performance.now());   // 滾到一半重畫（例如換語言）：從原本的進度接下去
   }
 
   function renderStage() {
@@ -447,6 +479,9 @@
   function press() {
     if (performance.now() < busyUntil) return;
     busyUntil = performance.now() + GUARD_MS;
+    sync();   // 抽之前再確認一次，別的分頁有沒有抽過
+    if (!open) return;
+    if (refill) enterFullscreen();
     const a = action();
     if (a.type === "start") start();
     else if (a.type === "next") selectPrize(a.prize.id);
@@ -482,20 +517,26 @@
 
   // ---------- 開關大螢幕 ----------
   // 螢幕不要暗掉：切到別的視窗時系統會自動放掉，回來要重新申請
-  let wakeLock = null;
+  let wakeLock = null, waking = false;
   async function keepAwake() {
-    if (!open || document.hidden || wakeLock || !("wakeLock" in navigator)) return;
+    if (!open || document.hidden || wakeLock || waking || !("wakeLock" in navigator)) return;
+    waking = true;   // 還在申請時不要再申請一次，否則先拿到的那個會放不掉
     try {
       const lock = await navigator.wakeLock.request("screen");
       if (!open) { lock.release().catch(() => {}); return; }
       wakeLock = lock;
       lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; });
-    } catch (_) {}
+    } catch (_) {} finally { waking = false; }
   }
+  let refill = false;      // 按 Esc 關對話框時，瀏覽器也順便離開了全螢幕：下次按主按鈕再進去
+  let dialogEsc = -Infinity;
+  voidDialog.addEventListener("cancel", () => { dialogEsc = performance.now(); });
   const exitFullscreen = () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
 
   function openStage() {
     if (open) return;
+    sync();
+    if ($("open").disabled) return;
     open = true;
     fresh = [];
     minWidth = 0;
@@ -508,6 +549,10 @@
     renderStage();
     go.focus({ preventScroll: true });
     keepAwake();
+    enterFullscreen();
+  }
+  function enterFullscreen() {
+    refill = false;
     // 有些瀏覽器不支援網頁全螢幕：畫面本來就蓋滿視窗，進不去也能用
     const root = document.documentElement;
     if (root.requestFullscreen) {
@@ -530,7 +575,14 @@
   $("open").addEventListener("click", openStage);
   $("close").addEventListener("click", closeStage);
   // 用系統的方式離開全螢幕（Esc、Android 返回鍵）也算收起來
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) closeStage(); });
+  document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement) return;
+    // 取消得獎的對話框開著時按 Esc，是要關對話框，不是收起大螢幕
+    if (voidDialog.open || performance.now() - dialogEsc < 500) {
+      if (voidDialog.open) voidDialog.close();
+      refill = true;
+    } else closeStage();
+  });
   document.addEventListener("visibilitychange", keepAwake);
 
   document.addEventListener("keydown", (e) => {
@@ -546,7 +598,31 @@
   // 空白鍵在放開時才會觸發按鈕的 click，上面已經處理過，這裡擋掉免得算兩次
   go.addEventListener("keyup", (e) => { if (e.key === " ") e.preventDefault(); });
 
-  new ResizeObserver(() => { if (open) renderBoard(); }).observe(board);
+  // ---------- 別的分頁改過：換成最新的內容，免得用舊資料抽、或把對方的結果蓋掉 ----------
+  function sync() {
+    const next = store.refresh();
+    if (!next) return;
+    const { current, batch } = s;
+    Object.assign(s, Draw.clampState(next));
+    drag = null;
+    if (voidDialog.open) voidDialog.close();
+    ["names", "from", "to", "skip"].forEach((id) => { if ($(id).value !== s[id]) $(id).value = s[id]; });
+    renderSetup();
+    if (!open) return;
+    // 大螢幕停在原本的獎，不跟著對方跳；正在揭曉的這一批換成新資料裡的同一筆
+    s.batch = batch;
+    const cur = Draw.prizeOf(s, current) || s.prizes.find((p) => Draw.countOf(p) > 0);
+    if (!cur) { closeStage(); return; }
+    s.current = cur.id;
+    fresh = fresh.map((f) => s.winners.find((w) => w.prize === f.prize && w.key === f.key)).filter(Boolean);
+    renderStage();
+  }
+  window.addEventListener("storage", (e) => { if (e.key === KEY) sync(); });
+  // 分頁在背景被凍結時收不到通知，回來時再看一次
+  window.addEventListener("pageshow", sync);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+
+  new ResizeObserver(() => { if (open) fitBoard(); }).observe(board);
   document.addEventListener("potatokit:langchange", () => { renderSetup(); renderStage(); });
   renderSetup();
 })();

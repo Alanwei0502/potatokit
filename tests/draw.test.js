@@ -29,6 +29,65 @@ test("parseNames：只有一行才用頓號、逗號拆", () => {
   assert.deepEqual(labels(D.parseNames("")), []);
 });
 
+test("parseNames：全形半形、看不見的字元不同，還是同一個人", () => {
+  const r = D.parseNames("Amy\nＡｍｙ\n王小明\n王小明\u200b\n\ufeff王\u200e小明\n\u200b\n李　華\n李 華");
+  assert.deepEqual(labels(r), ["Amy", "王小明", "李 華"]);
+  assert.equal(r.dup, 4);
+  assert.deepEqual(labels(D.parseNames("a\u200bb\nc")), ["ab", "c"]);
+});
+
+test("parseNames：很長的名字只截短顯示，前面一樣的仍是不同人", () => {
+  const long = "很".repeat(D.MAX_NAME), r = D.parseNames(long + "甲\n" + long + "乙");
+  assert.deepEqual(labels(r), [long, long]);
+  assert.equal(new Set(r.people.map((p) => p.key)).size, 2);
+});
+
+test("舊版存的中獎紀錄：換成新的認人方式後，中過的人不會又能抽", () => {
+  const long = "很".repeat(D.MAX_NAME), old = (label, prize = "a") => ({ prize, key: "n:" + label, label });
+  const s = D.clampState({ names: `Ａｍｙ\n${long}甲\n${long}乙\n小華`, prizes: [P("a", 9), P("b", 9)], winners: [old("Ａｍｙ"), old(long)] });
+  assert.deepEqual(D.eligible(s, "b").map((p) => p.key), ["n:" + long + "乙", "n:小華"]);
+  assert.deepEqual(D.clampState(JSON.parse(JSON.stringify(s))).winners, s.winners);
+  // 以前被當成兩個人、都中了同一個獎：紀錄不能少
+  for (const pair of [["Amy", "Ａｍｙ"], ["Ａｍｙ", "Amy"]]) {
+    const two = D.clampState({ names: "Amy", prizes: [P("a", 9)], winners: pair.map((x) => old(x)) });
+    assert.equal(two.winners.length, 2);
+    assert.equal(D.eligible(two, "a").length, 0);
+  }
+});
+
+test("沒取名的獎：前面加新獎、換順序，號碼都不變", () => {
+  const s = make(3, [P("p1", 1), P("p2", 1)]), p1 = s.prizes[0];
+  s.prizes.unshift(P("p3", 1));
+  s.prizes.reverse();
+  assert.equal(D.prizeNo(s, p1), 1);
+  const other = make(1, [P("x", 1), P("y", 1)]);
+  assert.equal(D.prizeNo(other, other.prizes[1]), 2);   // 看不懂的 id 就用順序
+});
+
+test("allDrawn：名額抽滿和人不夠分得出來", () => {
+  const s = make(2, [P("a", 3), P("b", 0)]);
+  D.record(s, D.draw(s, "a", "all", seeded(8)));
+  assert.equal(D.nextPrize(s, "a"), null);
+  assert.equal(D.allDrawn(s), false);
+  s.prizes[0].count = "2";
+  assert.equal(D.allDrawn(s), true);
+});
+
+test("取消過兩次的人：只要有一筆不再抽，就不算放回，也還能再放回", () => {
+  const s = make(1, [P("a", 1), P("bonus", 1, true)]);
+  D.record(s, [...D.draw(s, "a", 1, seeded(9)), ...D.draw(s, "bonus", 1, seeded(9))]);
+  const [a, bonus] = s.winners;
+  D.cancel(s, a, true);
+  assert.equal(D.isBlocked(s, a.key), false);
+  D.cancel(s, bonus, false);
+  assert.equal(D.isBlocked(s, a.key), true);
+  assert.equal(D.eligible(s, "a").length, 0);
+  assert.equal(D.canRejoin(s, a), true);
+  D.rejoin(s, a);
+  assert.equal(D.isBlocked(s, a.key), false);
+  assert.equal(D.eligible(s, "a").length, 1);
+});
+
 test("parseNames：超過人數上限會回報", () => {
   const r = D.parseNames(Array.from({ length: D.MAX_PEOPLE + 3 }, (_, i) => "a" + i).join("\n"));
   assert.equal(r.people.length, D.MAX_PEOPLE);
@@ -42,7 +101,7 @@ test("parseNumbers：範圍、反過來填、全形、跳過的號碼", () => {
   assert.deepEqual(labels(r), ["1", "2", "3", "5", "6", "10"]);
   assert.equal(r.skipped, 4);
   assert.equal(D.parseNumbers("", "10", "").error, "empty");
-  assert.equal(D.parseNumbers("-3", "10", "").error, "empty");
+  assert.equal(D.parseNumbers("-3", "10", "").error, "bad");
   assert.equal(D.parseNumbers("1", "9999999", "").error, "big");
 });
 
@@ -167,4 +226,100 @@ test("layout：1 位到 500 位都塞得進大螢幕", () => {
       assert.ok((rows * height + (rows - 1) * gap) * size <= h + 0.01);
     }
   }
+});
+
+test("不抽的號碼：看不懂的部分會回報，不會默默忽略", () => {
+  assert.deepEqual(D.parseSkip("4, 13、101 ~ 110").bad, []);
+  assert.deepEqual(D.parseSkip("20-15").ranges, [[15, 20]]);
+  for (const text of ["4/13", "4.13", "四", "1-2-3", "5-"]) assert.deepEqual(D.parseSkip("7 " + text), { ranges: [[7, 7]], bad: [text] });
+  const r = D.parseNumbers("1", "20", "4/13, 5");
+  assert.deepEqual([r.skipped, r.bad], [1, ["4/13"]]);
+});
+
+test("號碼範圍：沒填和填錯分得出來", () => {
+  assert.equal(D.parseNumbers("1", " ", "").error, "empty");
+  assert.equal(D.parseNumbers("1", "一百", "").error, "bad");
+});
+
+test("名額：沒填、不是數字、太多、0 都看得出來", () => {
+  const cases = { "": "empty", " ": "empty", "三": "bad", "3名": "bad", "-1": "bad", "501": "big", "0": "zero", "500": "", "３": "" };
+  for (const [count, want] of Object.entries(cases)) assert.equal(D.countProblem({ count }), want, `「${count}」`);
+});
+
+test("加碼獎：抽過就不能再切換，取消得獎也一樣", () => {
+  const s = make(3, [P("a", 3), P("b", 3)]), rand = seeded(6);
+  assert.equal(D.setBonus(s, "a", true), true);
+  assert.equal(D.setBonus(s, "a", false), true);
+  D.record(s, D.draw(s, "a", 1, rand));
+  assert.equal(D.setBonus(s, "a", true), false);
+  D.cancel(s, s.winners[0], true);
+  assert.equal(D.setBonus(s, "a", true), false);
+  assert.equal(D.prizeOf(s, "a").all, false);
+});
+
+test("隨機亂操作：不會超過名額，也不會有人中兩個一般獎", () => {
+  const rand = seeded(7), ri = (n) => rand() % n;
+  for (let round = 0; round < 400; round++) {
+    const s = make(1 + ri(10), Array.from({ length: 1 + ri(4) }, (_, i) => P("p" + i, ri(5), ri(3) === 0)));
+    for (let step = 0; step < 40; step++) {
+      const id = s.prizes[ri(s.prizes.length)].id, w = s.winners[ri(s.winners.length || 1)], op = ri(6);
+      if (op <= 1) {
+        const fresh = D.draw(s, id, 1 + ri(3), rand);
+        D.record(s, fresh);
+        if (fresh.length) assert.ok(D.winnersOf(s, id).length <= D.countOf(D.prizeOf(s, id)));
+      } else if (op === 2) D.setBonus(s, id, ri(2) === 0);
+      else if (op === 3 && w && !w.void) D.cancel(s, w, ri(2) === 0);
+      else if (op === 4 && w && w.void && D.canRejoin(s, w)) D.rejoin(s, w);
+      else if (op === 5 && w && w.void && D.canRestore(s, w)) D.restore(w);
+      const won = s.winners.filter((x) => !x.void && !D.prizeOf(s, x.prize).all).map((x) => x.key);
+      assert.equal(new Set(won).size, won.length);
+    }
+  }
+});
+
+// ---------- 兩個分頁共用一份存檔 ----------
+function fakeStorage() {
+  const data = new Map();
+  return { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => { data.set(k, v); } };
+}
+function twoTabs() {
+  const storage = fakeStorage();
+  storage.setItem("k", JSON.stringify({ winners: [] }));
+  const open = () => D.createStore(() => storage, "k");
+  return { storage, a: open(), b: open(), now: () => JSON.parse(storage.getItem("k")) };
+}
+
+test("分頁：關掉舊分頁不會蓋掉別的分頁抽出的結果", () => {
+  const { a, b, now } = twoTabs();
+  b.save({ winners: ["甲"] });
+  a.flush();                                     // 關掉分頁時會呼叫
+  assert.deepEqual(now().winners, ["甲"]);
+  a.saveSoon({ winners: [], names: "舊" });      // 就算舊分頁剛好打字打到一半
+  a.flush();
+  assert.deepEqual(now().winners, ["甲"]);
+});
+
+test("分頁：別的分頁改過才會讀到新內容，自己存的不算", () => {
+  const { a, b } = twoTabs();
+  assert.equal(a.refresh(), null);
+  a.save({ winners: ["甲"] });
+  assert.equal(a.refresh(), null);
+  assert.deepEqual(b.refresh(), { winners: ["甲"] });
+  assert.equal(b.refresh(), null);
+});
+
+test("存檔：關掉前還沒存的會補存；不能存檔時回報，也不會讀回舊資料", () => {
+  const { storage, a, now } = twoTabs();
+  a.saveSoon({ names: "新" });
+  a.flush();
+  assert.equal(now().names, "新");
+  const results = [];
+  const c = D.createStore(() => storage, "k", (ok) => results.push(ok));
+  storage.setItem = () => { throw new Error("full"); };
+  assert.equal(c.save({ names: "更新" }), false);
+  assert.deepEqual(results, [false]);
+  assert.equal(c.refresh(), null);
+  const blocked = D.createStore(() => { throw new Error("denied"); }, "k");
+  assert.equal(blocked.load(), null);
+  assert.equal(blocked.save({}), false);
 });

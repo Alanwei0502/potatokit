@@ -69,7 +69,8 @@
         </div>
         <div class="field">
           <label for="skip" data-i18n="draw.skip">不抽的號碼（可不填）</label>
-          <input type="text" id="skip" data-i18n-attr="placeholder: draw.skip.ph" placeholder="例如 4, 13, 101-110">
+          <input type="text" id="skip" data-i18n-attr="placeholder: draw.skip.ph" placeholder="例如 4, 13, 101-110" aria-describedby="skip-error">
+          <p class="note" id="skip-error" role="alert"></p>
         </div>
       </div>
       <p class="people-count" id="people-count" aria-live="polite"></p>
@@ -122,6 +123,7 @@
     <div class="stage-board" id="board"></div>
     <p class="visually-hidden" id="stage-live" aria-live="assertive"></p>
     <div class="stage-bar">
+      <p class="stage-warn" id="stage-warn" role="alert"></p>
       <label><span data-i18n="draw.stage.prize">獎項</span><select id="stage-select"></select></label>
       <label><span data-i18n="draw.stage.batch">一次抽</span><select id="stage-batch"></select></label>
       <button type="button" class="btn stage-go" id="go"></button>

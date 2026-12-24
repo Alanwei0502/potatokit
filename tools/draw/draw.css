@@ -37,6 +37,11 @@
 html[lang^="zh"] .prize-count input { padding-right: 40px; }
 .prize-count span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.9rem; pointer-events: none; }
 .prize .check { grid-column: 1 / -1; font-size: 0.9rem; }
+.prize-error { grid-column: 2 / -1; margin: 0; }
+.prize-error:empty, #skip-error:empty { display: none; }
+#skip-error { margin: 6px 0 0; overflow-wrap: anywhere; }
+.prize input[aria-invalid="true"] { border-color: var(--accent); }
+.prize .check:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
 .prize-done { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 700; }
 .prize-done:empty { display: none; }
 .prize-x {
@@ -124,6 +129,8 @@ html.stage-open { overflow: hidden; }
 }
 
 .stage-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 10px 14px; }
+.stage-warn { flex-basis: 100%; margin: 0; color: var(--hat); text-align: center; font-weight: 700; }
+.stage-warn:empty { display: none; }
 .stage-bar label { display: grid; gap: 2px; color: #e9dfd2; font-size: 0.85rem; min-width: 0; }
 .stage-bar select { width: auto; max-width: 220px; min-height: 48px; background: #48423e; color: #fff; border-color: #8d8176; }
 .stage-bar select:disabled { opacity: 0.5; }
