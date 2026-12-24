@@ -61,7 +61,7 @@
   const peopleOf = (s) => (s.mode === "numbers" ? parseNumbers(s.from, s.to, s.skip) : parseNames(s.names)).people;
 
   // ---------- 設定檢查 ----------
-  /** 讀回來的資料不一定完整，缺的補預設。中獎紀錄：{ prize, key, label, void } */
+  /** 讀回來的資料不一定完整，缺的補預設。中獎紀錄：{ prize, key, label, void, back }，void 是取消得獎，back 是取消後放回名單 */
   function clampState(s) {
     s = isObj(s) ? s : {};
     const ids = new Set(), prizes = [];
@@ -76,7 +76,7 @@
       const id = w.prize + "\n" + w.key;
       if (seen.has(id)) continue;
       seen.add(id);
-      winners.push({ prize: w.prize, key: w.key, label: w.label, void: w.void === true });
+      winners.push({ prize: w.prize, key: w.key, label: w.label, void: w.void === true, back: w.void === true && w.back === true });
     }
     return {
       mode: s.mode === "numbers" ? "numbers" : "names",
@@ -97,26 +97,46 @@
     const n = parseInteger(prize.count);
     return Number.isNaN(n) ? 0 : Math.min(n, MAX_COUNT);
   }
-  /** 這個獎有效的得獎者（不含作廢） */
+  /** 這個獎有效的得獎者（不含取消的） */
   const winnersOf = (s, id) => s.winners.filter((w) => w.prize === id && !w.void);
   const remaining = (s, id) => Math.max(0, countOf(prizeOf(s, id)) - winnersOf(s, id).length);
 
   /**
    * 還能抽這個獎的人。
-   * 作廢的人（不在場）所有獎都不再抽；一般獎中過就不能再中一般獎；
+   * 取消得獎的人所有獎都不再抽，除非放回名單；一般獎中過就不能再中一般獎；
    * 加碼獎（all）所有人都能抽，抽中也不影響其他獎，但同一個加碼獎不會重複中。
    */
   function eligible(s, id, people) {
     const prize = prizeOf(s, id);
     const out = new Set();
     for (const w of s.winners) {
-      if (w.void || w.prize === id || (!prize.all && !prizeOf(s, w.prize).all)) out.add(w.key);
+      if (w.void ? !w.back : w.prize === id || (!prize.all && !prizeOf(s, w.prize).all)) out.add(w.key);
     }
     return (people || peopleOf(s)).filter((p) => !out.has(p.key));
   }
 
-  /** 作廢的人能不能復原：名額還沒被補滿才行 */
-  const canRestore = (s, w) => w.void && remaining(s, w.prize) > 0;
+  // ---------- 取消得獎、放回名單、恢復 ----------
+  /** 除了 except 這筆以外，這個人有沒有中一般獎（加碼獎不算） */
+  const hasWon = (s, key, except) => s.winners.some((w) => w !== except && w.key === key && !w.void && !prizeOf(s, w.prize).all);
+  /** 沒有中其他獎的人，取消後才能放回名單 */
+  const canRejoin = (s, w) => !w.back && !hasWon(s, w.key, w);
+  /** 放回名單：這個人之前取消的紀錄都不再擋他 */
+  function rejoin(s, w) {
+    for (const x of s.winners) if (x.key === w.key && x.void) x.back = true;
+  }
+  /** 取消得獎，名額空出來。back：放回名單，之後還能抽到；否則不再抽他 */
+  function cancel(s, w, back) {
+    const ok = back && canRejoin(s, w);
+    w.void = true;
+    w.back = false;
+    if (ok) rejoin(s, w);
+  }
+  /** 能不能恢復得獎：名額還沒被補滿，而且放回名單後沒有又中了別的一般獎 */
+  const canRestore = (s, w) => w.void && remaining(s, w.prize) > 0 && (prizeOf(s, w.prize).all || !hasWon(s, w.key, w));
+  function restore(w) {
+    w.void = false;
+    w.back = false;
+  }
 
   /** 從這個獎往後找（找完再從頭），下一個還能抽的獎 */
   function nextPrize(s, id) {
@@ -151,7 +171,11 @@
   function draw(s, id, k, rand32) {
     const n = Math.min(k === "all" ? Infinity : k, remaining(s, id));
     return pick(eligible(s, id), n, rand32 || cryptoRandom)
-      .map((p) => ({ prize: id, key: p.key, label: p.label, void: false }));
+      .map((p) => ({ prize: id, key: p.key, label: p.label, void: false, back: false }));
+  }
+  /** 存進中獎紀錄。放回名單的人又抽中同一個獎時，換掉原本取消的那筆，一個人在一個獎只會有一筆 */
+  function record(s, fresh) {
+    s.winners = s.winners.filter((w) => !fresh.some((f) => f.prize === w.prize && f.key === w.key)).concat(fresh);
   }
 
   // ---------- 大螢幕排版：以字級為單位，數字要和 draw.css 的 .cell 一致 ----------
@@ -174,8 +198,9 @@
   const api = {
     MAX_PEOPLE, MAX_NAME, MAX_COUNT, MAX_PRIZES, CELL,
     parseNames, parseRanges, parseNumbers, peopleOf, clampState,
-    prizeOf, countOf, winnersOf, remaining, eligible, canRestore, nextPrize,
-    randomInt, pick, draw, layout,
+    prizeOf, countOf, winnersOf, remaining, eligible, nextPrize,
+    hasWon, canRejoin, rejoin, cancel, canRestore, restore,
+    randomInt, pick, draw, record, layout,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PotatoKit.tools.draw = api;

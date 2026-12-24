@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title data-i18n="draw.title">抽獎機｜PotatoKit 馬鈴薯工具箱</title>
-  <meta name="description" data-i18n-attr="content: draw.desc" content="尾牙、活動用的大螢幕抽獎：貼上名單或設定號碼範圍，分獎項抽，中過的自動移出，不在場可以作廢重抽。名單不上傳，離線也能用。">
+  <meta name="description" data-i18n-attr="content: draw.desc" content="尾牙、活動用的大螢幕抽獎：貼上名單或設定號碼範圍，分獎項抽，中過的自動移出，不在場可以取消重抽。名單不上傳，離線也能用。">
   <meta name="theme-color" content="#2f2c2a">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="PotatoKit 馬鈴薯工具箱">
   <meta property="og:locale" content="zh_TW">
   <meta property="og:url" content="https://alanwei0502.github.io/potatokit/tools/draw/">
   <meta property="og:title" content="抽獎機｜PotatoKit 馬鈴薯工具箱">
-  <meta property="og:description" content="尾牙、活動用的大螢幕抽獎：貼上名單或設定號碼範圍，分獎項抽，中過的自動移出，不在場可以作廢重抽。名單不上傳，離線也能用。">
+  <meta property="og:description" content="尾牙、活動用的大螢幕抽獎：貼上名單或設定號碼範圍，分獎項抽，中過的自動移出，不在場可以取消重抽。名單不上傳，離線也能用。">
   <meta property="og:image" content="https://alanwei0502.github.io/potatokit/assets/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -77,9 +77,11 @@
 
     <form class="card" autocomplete="off">
       <h2 data-i18n="draw.prizes">有哪些獎</h2>
-      <p class="hint prizes-hint" data-i18n="draw.prizes.hint">由上往下抽，建議小獎排前面、頭獎留最後。活動中也能回來加碼。</p>
+      <p class="hint prizes-hint" data-i18n="draw.prizes.hint">由上往下抽，建議小獎排前面、頭獎留最後。拖曳左邊的把手可以換順序，活動中也能回來加碼。</p>
+      <button type="button" class="btn btn-ghost add-prize" id="add-prize-top" data-i18n="draw.prize.add.top">＋ 加在最前面</button>
       <ol class="prizes" id="prizes"></ol>
-      <button type="button" class="btn btn-ghost add-prize" id="add-prize" data-i18n="draw.prize.add">＋ 加一個獎</button>
+      <p class="visually-hidden" id="sort-live" aria-live="polite"></p>
+      <button type="button" class="btn btn-ghost add-prize" id="add-prize" data-i18n="draw.prize.add">＋ 加在最後面</button>
     </form>
 
     <div class="draw-go">
@@ -100,9 +102,9 @@
     <section class="card about">
       <h2 data-i18n="draw.about">小提醒</h2>
       <ul class="about-list">
-        <li data-i18n="draw.about.1">在大螢幕上按空白鍵（或簡報筆的下一頁）開始，再按一次停。收起來按 Esc。</li>
-        <li data-i18n="draw.about.2">按下「開始」的那一刻，結果就已經隨機抽好並存檔，名字滾動只是揭曉的效果，什麼時候喊停都不影響結果。</li>
-        <li data-i18n="draw.about.3">得獎人不在場，點大螢幕上的名字就能作廢，名額會空出來重抽，那個人之後也不會再被抽到。</li>
+        <li data-i18n="draw.about.1">在大螢幕上按空白鍵（或簡報筆的下一頁）開始，倒數 5 秒自動開獎。收起來按 Esc。</li>
+        <li data-i18n="draw.about.2">按下「開始」的那一刻，結果就已經隨機抽好並存檔，倒數和名字滾動只是揭曉的效果。</li>
+        <li data-i18n="draw.about.3">得獎人不在場或抽錯了，點大螢幕上的名字就能取消得獎，名額會空出來重抽。還沒中其他獎的人，可以選擇放回名單再抽。</li>
         <li data-i18n="draw.about.4">同名同姓的人請加上部門或員編，不然會被當成同一個人。</li>
         <li data-i18n="draw.about.5">每抽一次就自動存檔，重新整理也不會不見。名單只存在這台裝置的瀏覽器裡，不會上傳；借用別人的電腦，記得最後把名單和結果清掉。</li>
       </ul>
@@ -127,10 +129,12 @@
     </div>
     <dialog class="void-dialog" id="void-dialog" aria-labelledby="void-title">
       <h2 id="void-title"></h2>
-      <p data-i18n="draw.void.lead">作廢後名額會空出來重抽，這個人之後也不會再被抽到。按錯可以在設定頁復原。</p>
+      <p data-i18n="draw.void.lead">名額會空出來重抽。按錯了可以在設定頁恢復。</p>
+      <p id="void-won" data-i18n="draw.void.won" hidden>這個人已經中了其他獎，所以不會放回名單。</p>
       <div class="void-actions">
-        <button type="button" class="btn btn-ghost" id="void-cancel" data-i18n="draw.void.cancel" autofocus>取消</button>
-        <button type="button" class="btn" id="void-ok" data-i18n="draw.void.ok">作廢</button>
+        <button type="button" class="btn" id="void-out" data-i18n="draw.void.out">取消得獎，不再抽這個人</button>
+        <button type="button" class="btn" id="void-back" data-i18n="draw.void.back">取消得獎，放回名單</button>
+        <button type="button" class="btn btn-ghost" id="void-cancel" data-i18n="draw.void.cancel" autofocus>先不要</button>
       </div>
     </dialog>
   </div>

@@ -80,6 +80,9 @@
     list.textContent = "";
     s.prizes.forEach((p, i) => {
       const li = el("li", "prize");
+      li.dataset.id = p.id;
+      const grip = el("button", "prize-grip");
+      grip.type = "button";
       const name = el("input");
       name.type = "text";
       name.maxLength = Draw.MAX_NAME;
@@ -113,6 +116,7 @@
       const relabel = () => {
         count.setAttribute("aria-label", t("draw.prize.count", { prize: prizeName(p) }));
         x.setAttribute("aria-label", t("draw.prize.remove", { prize: prizeName(p) }));
+        grip.setAttribute("aria-label", t("draw.prize.move", { prize: prizeName(p) }));
       };
       relabel();
       name.addEventListener("input", () => { p.name = name.value; saveSoon(); relabel(); renderResults(); });
@@ -126,26 +130,103 @@
         renderPeople();
         $("add-prize").focus();
       });
-      li.append(name, countBox, x, check, done);
+      li.append(grip, name, countBox, x, check, done);
       list.appendChild(li);
     });
-    $("add-prize").disabled = s.prizes.length >= Draw.MAX_PRIZES;
+    $("add-prize").disabled = $("add-prize-top").disabled = s.prizes.length >= Draw.MAX_PRIZES;
   }
-  $("add-prize").addEventListener("click", () => {
+  // 上面的按鈕加在最前面，下面的加在最後面
+  function addPrize(top) {
     const id = "p" + (Math.max(0, ...s.prizes.map((p) => parseInt(p.id.slice(1), 10) || 0)) + 1);
-    s.prizes.push({ id, name: "", count: "1", all: false });
+    s.prizes[top ? "unshift" : "push"]({ id, name: "", count: "1", all: false });
     if (!s.current) s.current = id;
     save();
     renderPrizes();
     renderPeople();
-    $("prizes").lastElementChild.querySelector("input").focus();
+    renderResults();
+    $("prizes")[top ? "firstElementChild" : "lastElementChild"].querySelector("input").focus();
+  }
+  $("add-prize-top").addEventListener("click", () => addPrize(true));
+  $("add-prize").addEventListener("click", () => addPrize(false));
+
+  // ---------- 設定頁：拖曳把手調整獎項順序（鍵盤：在把手上按上下鍵） ----------
+  const prizeList = $("prizes");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let drag = null;   // { li, id, y, offY, ty }
+  const slide = (node, dy) => {
+    if (dy && !calm.matches) node.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 180, easing: "cubic-bezier(.2,.8,.2,1)" });
+  };
+  /** 照 ids 的順序存起來並重畫，回傳移動的那一項 */
+  function commitOrder(ids, moved) {
+    s.prizes.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+    save();
+    renderPrizes();
+    renderPeople();
+    renderResults();
+    $("sort-live").textContent = t("sort.moved", { name: prizeName(Draw.prizeOf(s, moved)), n: ids.indexOf(moved) + 1 });
+    return [...prizeList.children].find((li) => li.dataset.id === moved);
+  }
+  function dragMove() {
+    const { li } = drag;
+    const top = () => prizeList.getBoundingClientRect().top + li.offsetTop;   // 排版上的位置，不含拖曳位移
+    const wantTop = drag.y - drag.offY;
+    const center = wantTop + li.offsetHeight / 2;
+    const mid = (n) => prizeList.getBoundingClientRect().top + n.offsetTop + n.offsetHeight / 2;
+    // 只搬旁邊的項目，不搬正在拖的這個：它一離開 DOM，瀏覽器就會中斷拖曳
+    const swap = (n, move) => { const before = n.offsetTop; move(); slide(n, before - n.offsetTop); };
+    let n;
+    while ((n = li.nextElementSibling) && center > mid(n)) { const x = n; swap(x, () => li.before(x)); }
+    while ((n = li.previousElementSibling) && center < mid(n)) { const x = n; swap(x, () => li.after(x)); }
+    drag.ty = wantTop - top();
+    li.style.transform = `translateY(${drag.ty}px)`;
+  }
+  function dragScroll() {
+    if (!drag) return;
+    const edge = 70;
+    const v = drag.y < edge ? -Math.ceil((edge - drag.y) / 6) : drag.y > innerHeight - edge ? Math.ceil((drag.y - innerHeight + edge) / 6) : 0;
+    if (v) { scrollBy(0, v); dragMove(); }
+    requestAnimationFrame(dragScroll);
+  }
+  prizeList.addEventListener("pointerdown", (e) => {
+    const grip = e.target.closest(".prize-grip");
+    if (!grip || e.button !== 0 || drag) return;
+    const li = grip.closest(".prize");
+    drag = { li, id: e.pointerId, y: e.clientY, offY: e.clientY - li.getBoundingClientRect().top, ty: 0 };
+    grip.setPointerCapture(e.pointerId);
+    li.classList.add("dragging");
+    dragScroll();
+  });
+  prizeList.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.y = e.clientY;
+    dragMove();
+  });
+  function dragEnd(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { li, ty } = drag;
+    drag = null;
+    li.classList.remove("dragging");
+    li.style.transform = "";
+    const ids = [...prizeList.children].map((n) => n.dataset.id);
+    if (ids.join() === s.prizes.map((p) => p.id).join()) slide(li, ty);
+    else slide(commitOrder(ids, li.dataset.id), ty);
+  }
+  prizeList.addEventListener("pointerup", dragEnd);
+  prizeList.addEventListener("pointercancel", dragEnd);
+  prizeList.addEventListener("keydown", (e) => {
+    if (!e.target.closest(".prize-grip") || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    const id = e.target.closest(".prize").dataset.id;
+    const ids = s.prizes.map((p) => p.id);
+    const i = ids.indexOf(id), j = i + (e.key === "ArrowUp" ? -1 : 1);
+    if (drag || j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    commitOrder(ids, id).querySelector(".prize-grip").focus();
   });
 
   // ---------- 設定頁：結果 ----------
-  function setVoid(w, value) {
-    w.void = value;
-    save();
-    renderSetup();
+  function voidTag(w) {
+    return t(w.back ? "draw.voided.back" : Draw.hasWon(s, w.key, w) ? "draw.voided.won" : "draw.voided");
   }
   function renderResults() {
     $("results").hidden = !s.winners.length;
@@ -160,13 +241,21 @@
       for (const w of list) {
         const li = el("li", w.void ? "is-void" : "");
         li.appendChild(el("span", "", w.label));
-        if (w.void) li.appendChild(el("span", "void-tag", t("draw.voided")));
-        const btn = el("button", "link-btn", t(w.void ? "draw.restore" : "draw.void"));
-        btn.type = "button";
-        btn.setAttribute("aria-label", t(w.void ? "draw.restore.name" : "draw.void.name", { name: w.label }));
-        if (w.void && !Draw.canRestore(s, w)) { btn.disabled = true; btn.title = t("draw.restore.full"); }
-        btn.addEventListener("click", () => setVoid(w, !w.void));
-        li.appendChild(btn);
+        const button = (key, run) => {
+          const btn = el("button", "link-btn", t(key));
+          btn.type = "button";
+          btn.setAttribute("aria-label", `${t(key)} ${w.label}`);
+          btn.addEventListener("click", () => { run(); save(); renderSetup(); });
+          li.appendChild(btn);
+          return btn;
+        };
+        if (!w.void) button("draw.void", () => Draw.cancel(s, w, false));
+        else {
+          li.appendChild(el("span", "void-tag", voidTag(w)));
+          if (Draw.canRejoin(s, w)) button("draw.rejoin", () => Draw.rejoin(s, w));
+          const btn = button("draw.restore", () => Draw.restore(w));
+          if (!Draw.canRestore(s, w)) { btn.disabled = true; btn.title = t("draw.restore.no"); }
+        }
         ul.appendChild(li);
       }
       group.appendChild(ul);
@@ -207,12 +296,12 @@
   // ---------- 大螢幕 ----------
   const stage = $("stage"), board = $("board"), go = $("go"), voidDialog = $("void-dialog");
   const behind = document.querySelectorAll("body > header, body > main, body > footer");
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const ROLL_MS = 80;     // 滾動時多久換一次名字
-  const GUARD_MS = 700;   // 剛開始、剛揭曉時不理會按鍵，避免連按兩下就跳過
+  const ROLL_MS = 5000;   // 按下開始後倒數多久開獎
+  const GUARD_MS = 700;   // 剛換獎項、剛揭曉時不理會按鍵，避免連按兩下就跳過
   let open = false;
   let fresh = [];         // 剛抽出來的這一批，用黃色標出來
-  let roll = null;        // 滾動中：{ timer, samples, cells }
+  let roll = null;        // 滾動中：{ end, timer, samples }
+  let minWidth = 0;       // 這一批滾動時的字寬，揭曉後沿用，格子才不會忽然變大變小
   let busyUntil = 0;
   let voiding = null;
 
@@ -223,7 +312,7 @@
 
   /** 決定大螢幕上的主按鈕現在要做什麼 */
   function action() {
-    if (roll) return { type: "stop" };
+    if (roll) return { type: "rolling" };
     if (!s.current) return { type: "none" };
     if (Draw.remaining(s, s.current) > 0 && Draw.eligible(s, s.current).length > 0) return { type: "start" };
     const next = Draw.nextPrize(s, s.current);
@@ -248,8 +337,8 @@
     batch.disabled = !!roll || left === 0;
 
     const a = action();
-    go.disabled = a.type === "none";
-    go.textContent = a.type === "stop" ? t("draw.stage.stop")
+    go.disabled = a.type === "none" || a.type === "rolling";
+    go.textContent = a.type === "rolling" ? t("draw.stage.rolling")
       : a.type === "start" ? t("draw.stage.start")
       : a.type === "next" ? t("draw.stage.next", { prize: prizeName(a.prize) })
       : t("draw.stage.finished");
@@ -266,8 +355,7 @@
       board.appendChild(el("p", "stage-ready", t(key, { n: fmt(people.length) })));
       return;
     }
-    const texts = [...old.map((w) => w.label), ...(roll ? roll.samples : now.map((w) => w.label))];
-    const textWidth = Math.max(...texts.map(measure));
+    const textWidth = Math.max(minWidth, ...[...old, ...now].map((w) => measure(w.label)));
     const { cols, size } = Draw.layout(total, textWidth, board.clientWidth, board.clientHeight);
     const cellWidth = textWidth + Draw.CELL.padX;
     const cells = el("div", "cells");
@@ -283,10 +371,28 @@
       return b;
     };
     old.forEach((w) => add(winnerCell(w, false)));
-    if (roll) roll.cells = now.map(() => add(el("div", "cell is-rolling")));
-    else now.forEach((w) => add(winnerCell(w, true)));
+    if (!roll) now.forEach((w) => add(winnerCell(w, true)));
     board.appendChild(cells);
-    if (roll) tick();
+    if (roll) now.forEach((w, i) => spin(add(el("div", "cell is-rolling")), w.label, i, now.length));
+  }
+
+  /**
+   * 像拉霸機的滾輪：一長條名字往上捲，越來越慢，最後停在得獎的人。
+   * 整條是一個元素（名字用換行隔開）、只動 transform，瀏覽器能跟著螢幕更新率跑，一次抽很多名也不卡。
+   */
+  function spin(cell, label, i, total) {
+    cell.setAttribute("aria-hidden", "true");
+    if (calm.matches) { cell.classList.add("is-still"); cell.textContent = "？"; return; }
+    // 每格捲的長度不同，看起來才不會整齊劃一；格子多時縮短，省記憶體
+    const steps = (total > 100 ? 25 : total > 20 ? 40 : 60) - (i % 5) * 2;
+    const names = Array.from({ length: steps }, () => roll.samples[Math.floor(Math.random() * roll.samples.length)]);
+    const reel = el("div", "reel", [...names, label].join("\n"));
+    cell.appendChild(reel);
+    const anim = reel.animate(
+      [{ transform: "translateY(0)" }, { transform: `translateY(${-steps * Draw.CELL.height}em)` }],
+      { duration: ROLL_MS, easing: "cubic-bezier(.3, .6, .3, 1)", fill: "forwards" }
+    );
+    anim.currentTime = ROLL_MS - (roll.end - performance.now());   // 滾到一半改變視窗大小：從原本的進度接下去
   }
 
   function renderStage() {
@@ -294,35 +400,47 @@
     const prize = Draw.prizeOf(s, s.current);
     $("stage-prize").textContent = prize ? prizeName(prize) : "";
     const left = shownLeft();
-    $("stage-left").textContent = prize ? t(left ? "draw.stage.left" : "draw.stage.full", { count: Draw.countOf(prize), n: left }) : "";
+    $("stage-left").classList.toggle("is-count", !!roll);
+    if (roll) countdown();
+    else $("stage-left").textContent = prize ? t(left ? "draw.stage.left" : "draw.stage.full", { count: Draw.countOf(prize), n: left }) : "";
     renderBar();
     renderBoard();
   }
 
-  function tick() {
-    roll.cells.forEach((c) => { c.textContent = roll.samples[Math.floor(Math.random() * roll.samples.length)]; });
+  function countdown() {
+    const text = String(Math.max(1, Math.ceil((roll.end - performance.now()) / 1000)));
+    if ($("stage-left").textContent !== text) $("stage-left").textContent = text;
   }
   function start() {
-    // 結果先抽好、先存檔，滾動只是效果：中途重新整理也不會變成重抽
+    // 結果先抽好、先存檔，滾動和倒數只是效果：中途重新整理也不會變成重抽
     const pool = Draw.eligible(s, s.current);
     fresh = Draw.draw(s, s.current, s.batch);
     if (!fresh.length) return;
-    s.winners.push(...fresh);
+    Draw.record(s, fresh);
     save();
     $("stage-live").textContent = "";
-    if (calm.matches) { reveal(); return; }
-    const samples = Draw.pick(pool, 40, () => Math.floor(Math.random() * 4294967296)).map((p) => p.label);
-    roll = { samples, cells: [], timer: setInterval(tick, ROLL_MS) };
+    // 滾動用的名字：太長的少數幾個不放，免得為了它們把所有字都縮小
+    const samples = Draw.pick(pool, 60, () => Math.floor(Math.random() * 4294967296)).map((p) => [p.label, measure(p.label)]).sort((a, b) => a[1] - b[1]);
+    minWidth = Math.max(samples[Math.floor((samples.length - 1) * 0.8)][1], ...fresh.map((w) => measure(w.label)));
+    roll = {
+      samples: samples.filter((x) => x[1] <= minWidth).map((x) => x[0]),
+      end: performance.now() + ROLL_MS,
+      timer: setInterval(() => { if (performance.now() >= roll.end) reveal(); else countdown(); }, 50),
+    };
     renderStage();
   }
   function reveal() {
-    if (roll) { clearInterval(roll.timer); roll = null; }
+    clearInterval(roll.timer);
+    roll = null;
+    busyUntil = performance.now() + GUARD_MS;
     renderStage();
+    go.focus({ preventScroll: true });   // 滾動時按鈕停用會失去焦點，還給它，空白鍵才能接著用
     $("stage-live").textContent = t("draw.stage.live", { prize: prizeName(Draw.prizeOf(s, s.current)), names: fresh.map((w) => w.label).join(PK.lang === "en" ? ", " : "、") });
   }
   function selectPrize(id) {
     s.current = id;
     fresh = [];
+    minWidth = 0;
     save();
     renderStage();
   }
@@ -331,7 +449,6 @@
     busyUntil = performance.now() + GUARD_MS;
     const a = action();
     if (a.type === "start") start();
-    else if (a.type === "stop") reveal();
     else if (a.type === "next") selectPrize(a.prize.id);
   }
 
@@ -343,19 +460,24 @@
     go.focus();
   });
 
-  // ---------- 不在場作廢 ----------
+  // ---------- 取消得獎 ----------
   function askVoid(w) {
     if (roll) return;
     voiding = w;
     $("void-title").textContent = t("draw.void.title", { name: w.label });
+    const can = Draw.canRejoin(s, w);
+    $("void-back").hidden = !can;
+    $("void-won").hidden = can;
     voidDialog.showModal();
   }
-  $("void-cancel").addEventListener("click", () => voidDialog.close());
-  $("void-ok").addEventListener("click", () => {
-    if (voiding) { voiding.void = true; save(); }
+  function closeVoid(back) {
+    if (voiding && back != null) { Draw.cancel(s, voiding, back); save(); }
     voidDialog.close();
     renderStage();
-  });
+  }
+  $("void-out").addEventListener("click", () => closeVoid(false));
+  $("void-back").addEventListener("click", () => closeVoid(true));
+  $("void-cancel").addEventListener("click", () => closeVoid());
   voidDialog.addEventListener("close", () => { voiding = null; if (open) go.focus(); });
 
   // ---------- 開關大螢幕 ----------
@@ -376,9 +498,10 @@
     if (open) return;
     open = true;
     fresh = [];
-    // 上次選的獎名額是 0（或還沒選過）時，換成第一個有名額的
+    minWidth = 0;
+    // 還沒開始抽，或上次選的獎名額是 0：從第一個有名額的開始
     const cur = Draw.prizeOf(s, s.current);
-    if (!cur || !Draw.countOf(cur)) s.current = s.prizes.find((p) => Draw.countOf(p) > 0).id;
+    if (!s.winners.length || !cur || !Draw.countOf(cur)) s.current = s.prizes.find((p) => Draw.countOf(p) > 0).id;
     stage.hidden = false;
     document.documentElement.classList.add("stage-open");
     behind.forEach((n) => { n.inert = true; });

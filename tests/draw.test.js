@@ -94,16 +94,53 @@ test("draw：加碼獎所有人都能抽，也不影響之後的一般獎", () =
   assert.equal(D.eligible(s, "bonus2").length, 5);
 });
 
-test("作廢：名額空出來，人不會再被抽到；補滿後就不能復原", () => {
+test("取消得獎：名額空出來，人不會再被抽到；補滿後就不能恢復", () => {
   const s = make(3, [P("a", 1), P("bonus", 3, true)]), rand = seeded(4);
-  s.winners.push(...D.draw(s, "a", 1, rand));
+  D.record(s, D.draw(s, "a", 1, rand));
   const gone = s.winners[0];
-  gone.void = true;
+  D.cancel(s, gone, false);
   assert.equal(D.remaining(s, "a"), 1);
   assert.equal(D.canRestore(s, gone), true);
   for (const id of ["a", "bonus"]) assert.ok(!D.eligible(s, id).some((p) => p.key === gone.key));
-  s.winners.push(...D.draw(s, "a", 1, rand));
+  D.record(s, D.draw(s, "a", 1, rand));
   assert.equal(D.canRestore(s, gone), false);
+});
+
+test("放回名單：可以再抽到，又中同一個獎時只留一筆紀錄", () => {
+  const s = make(1, [P("a", 1)]), rand = seeded(5);
+  D.record(s, D.draw(s, "a", 1, rand));
+  D.cancel(s, s.winners[0], false);
+  assert.equal(D.eligible(s, "a").length, 0);
+  assert.equal(D.canRejoin(s, s.winners[0]), true);
+  D.rejoin(s, s.winners[0]);
+  assert.equal(D.canRejoin(s, s.winners[0]), false);
+  assert.equal(D.eligible(s, "a").length, 1);
+  D.record(s, D.draw(s, "a", 1, rand));
+  assert.equal(s.winners.length, 1);
+  assert.equal(s.winners[0].void, false);
+});
+
+test("放回名單：已經中了其他一般獎就不行，加碼獎不算", () => {
+  const s = make(1, [P("a", 1), P("b", 1), P("bonus", 1, true)]);
+  const win = (prize) => ({ prize, key: "#:1", label: "1", void: false, back: false });
+  s.winners = [win("a"), win("bonus")];
+  const [a, bonus] = s.winners;
+  D.cancel(s, bonus, true);            // 還中著 a，不能放回
+  assert.deepEqual([bonus.void, bonus.back], [true, false]);
+  D.restore(bonus);
+  D.cancel(s, a, true);                // 只剩加碼獎，可以放回
+  assert.deepEqual([a.void, a.back], [true, true]);
+  assert.equal(D.eligible(s, "b").length, 1);
+  D.record(s, [win("b")]);             // 放回後中了別的一般獎，原本的就不能恢復
+  assert.equal(D.canRestore(s, a), false);
+});
+
+test("取消與放回的狀態存檔後讀得回來，舊資料也看得懂", () => {
+  const w = { prize: "a", key: "#:1", label: "1", void: true };
+  const load = (x) => D.clampState({ prizes: [P("a", 2)], winners: [x] }).winners[0].back;
+  assert.equal(load(w), false);
+  assert.equal(load({ ...w, back: true }), true);
+  assert.equal(load({ ...w, void: false, back: true }), false);
 });
 
 test("名單中途增減，已經中獎的人不受影響", () => {
