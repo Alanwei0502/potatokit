@@ -46,6 +46,7 @@
 #pick-none { margin: 10px 0 0; }
 #pick-none:empty { display: none; }
 #pick-current-text { margin: 0 0 14px; overflow-wrap: anywhere; }
+.pick-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* 清單：馬鈴薯本身就是「做完了」的按鈕 */
 #list-title:focus { outline: none; }

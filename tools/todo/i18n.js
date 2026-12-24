@@ -50,6 +50,8 @@ window.PotatoKit.add({
     "todo.pick.none": "這點時間，沒有一件做得完。",
     "todo.pick.current": "馬鈴薯挑了「{text}」，{time} 以前都是它。",
     "todo.pick.resume": "好啦，去做",
+    "todo.pick.cancel": "反悔",
+    "todo.pick.cancelled": "好吧，當作沒挑過。",
 
     "todo.focus.lead": "別想了，就這件。",
     "todo.focus.lead.again": "換過了，認命吧。",
@@ -58,6 +60,7 @@ window.PotatoKit.add({
     "todo.focus.until": "{time} 以前都是它",
     "todo.focus.done": "做完了，收成",
     "todo.focus.again": "換一件（只有一次）",
+    "todo.focus.cancel": "反悔，不做這件",
     "todo.focus.close": "先回清單",
 
     "todo.list": "還沒做的",
@@ -118,7 +121,7 @@ window.PotatoKit.add({
     "todo.growth.days": "放 {n} 天",
     "todo.about.1": "放 3 天冒小芽，7 天長一叢，14 天長滿，馬鈴薯會來問你要拿它怎麼辦。",
     "todo.about.2": "幫你挑的時候，放越久的越容易被挑中。沒填要多久的，馬鈴薯當作都做得完。",
-    "todo.about.3": "挑好之後只能換一次，而且你說有多少時間，那段時間內就都是它。",
+    "todo.about.3": "挑好之後只能換一次，而且你說有多少時間，那段時間內就都是它。真的不想做，按「反悔」就能重新挑。",
     "todo.about.4": "一週從星期一開始算。做完的事保留到下週結束，之後只留數量。",
     "todo.about.5": "資料只存在這台裝置的瀏覽器裡，不會上傳，也不會同步到別台。清除瀏覽資料就會不見；用 iPhone 的話，建議加到主畫面，太久沒開才不會被 Safari 清掉。",
   },
@@ -172,6 +175,8 @@ window.PotatoKit.add({
     "todo.pick.none": "Nothing on the list fits in that time.",
     "todo.pick.current": "The potato picked “{text}”. That's your task until {time}.",
     "todo.pick.resume": "Fine, I'll do it",
+    "todo.pick.cancel": "Back out",
+    "todo.pick.cancelled": "Fine. That never happened.",
 
     "todo.focus.lead": "Stop thinking. This one.",
     "todo.focus.lead.again": "You already swapped. Accept your fate.",
@@ -180,6 +185,7 @@ window.PotatoKit.add({
     "todo.focus.until": "Yours until {time}",
     "todo.focus.done": "Done, harvest it",
     "todo.focus.again": "Swap it (once only)",
+    "todo.focus.cancel": "Back out, not this one",
     "todo.focus.close": "Back to the list",
 
     "todo.list": "Still to do",
@@ -240,7 +246,7 @@ window.PotatoKit.add({
     "todo.growth.days": "{n} days",
     "todo.about.1": "Tasks sprout after 3 days, get bushy after 7 and are fully sprouted after 14. Then the potato asks what you want to do about it.",
     "todo.about.2": "Older tasks are more likely to be picked. If you haven't said how long a task takes, the potato assumes it fits.",
-    "todo.about.3": "You can swap a pick once. After that, it's your task for as long as you said you had.",
+    "todo.about.3": "You can swap a pick once. After that, it's your task for as long as you said you had. If you really don't want it, back out and pick again.",
     "todo.about.4": "Weeks start on Monday. Finished tasks are kept until the end of the following week, then only the count remains.",
     "todo.about.5": "Everything stays in this browser. Nothing is uploaded or synced to other devices, and clearing your browsing data deletes it. On iPhone, add PotatoKit to your home screen so Safari doesn't clear the list if you don't open it for a while.",
   },

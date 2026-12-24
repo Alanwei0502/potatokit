@@ -75,10 +75,15 @@
     s.items.splice(at || 0, 0, ...fresh);
     return fresh;
   }
-  /** 刪掉一件，回傳 { item, index } 給復原用 */
+  /** 解除鎖定，不做挑中的那件了（事情還在清單上）。給了 id 就只在挑中的是它時才解除 */
+  function unpick(s, id) {
+    if (s.pick && (id === undefined || s.pick.id === id)) s.pick = null;
+  }
+  /** 刪掉一件，回傳 { item, index } 給復原用。挑中的是它就一起解除，復原後不會接著鎖 */
   function remove(s, id) {
     const index = s.items.findIndex((it) => it.id === id);
     if (index < 0) return null;
+    unpick(s, id);
     return { item: s.items.splice(index, 1)[0], index };
   }
   function putBack(s, removed) {
@@ -99,6 +104,7 @@
     const it = find(s, id);
     if (!it || it.done) return null;
     it.done = Math.max(now, 1);
+    unpick(s, id);   // 復原後不會接著鎖
     return it;
   }
   function undone(s, id) {
@@ -237,7 +243,7 @@
     MAX_TEXT, MAX_OPEN, SPROUT_DAYS, ASK_AGAIN_DAYS, SIZES,
     daysBetween, weekStart, ageOf, stageOf, clampState, find, openItems, room,
     add, remove, putBack, split, unsplit, complete, undone, toAsk,
-    fits, currentPick, pick, canRepick, repick, harvest, total, prune, cleanText, parseText,
+    fits, currentPick, pick, unpick, canRepick, repick, harvest, total, prune, cleanText, parseText,
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PotatoKit.tools.todo = api;

@@ -204,6 +204,16 @@
     if (it) openFocus(it.id, false);
   });
 
+  /** 反悔：解除鎖定，回到選時間的地方 */
+  function cancelPick() {
+    change(() => Todo.unpick(s));
+    if ($("focus").open) $("focus").close();
+    toast(t("todo.pick.cancelled"));
+    document.querySelector('input[name="minutes"]:checked').focus();
+  }
+  $("pick-cancel").addEventListener("click", cancelPick);
+  $("focus-cancel").addEventListener("click", cancelPick);
+
   // ---------- 只看這一件 ----------
   let focusId = 0, focusNow = false;   // focusNow：自己說要現在做的，不是挑的
   function openFocus(id, now) {
@@ -227,6 +237,7 @@
       picked ? t("todo.focus.until", { time: clock(s.pick.until) }) : "",
     ].filter(Boolean).join(" · ");
     $("focus-again").hidden = !picked || !Todo.canRepick(s, now);
+    $("focus-cancel").hidden = !picked;
   }
   $("focus").addEventListener("close", () => { focusId = 0; });
   $("focus-close").addEventListener("click", () => $("focus").close());

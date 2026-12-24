@@ -99,6 +99,26 @@ test("repick：只能換一次，不會換到同一件；做完就不算了", ()
   assert.equal(T.canRepick(one, NOW), false);   // 沒有別件可以換
 });
 
+test("做完或刪掉就解除鎖定，復原後不會接著算；反悔也會解除", () => {
+  const picked = () => { const s = make([{}, {}]); T.pick(s, 60, NOW, () => 0); return s; };
+  const done = picked();
+  T.complete(done, 1, NOW);
+  T.undone(done, 1);
+  assert.equal(T.currentPick(done, NOW), null);
+
+  const gone = picked();
+  T.putBack(gone, T.remove(gone, 1));
+  assert.equal(T.currentPick(gone, NOW), null);
+
+  const other = picked();   // 做完別件，不影響挑中的那件
+  T.complete(other, 2, NOW);
+  assert.equal(T.currentPick(other, NOW).id, 1);
+
+  T.unpick(other);
+  assert.equal(T.currentPick(other, NOW), null);
+  assert.equal(T.openItems(other).length, 1);   // 事情還在清單上
+});
+
 // ---------- 收成 ----------
 test("harvest：星期一開始算一週，分得出這週和上週", () => {
   assert.equal(T.weekStart(at(2026, 12, 27, 23), 0), new Date(2026, 11, 21).getTime());   // 星期日還是同一週

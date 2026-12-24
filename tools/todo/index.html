@@ -90,7 +90,10 @@
       </div>
       <div id="pick-current" hidden>
         <p id="pick-current-text"></p>
-        <button type="submit" class="btn" data-i18n="todo.pick.resume">好啦，去做</button>
+        <div class="pick-actions">
+          <button type="submit" class="btn" data-i18n="todo.pick.resume">好啦，去做</button>
+          <button type="button" class="btn btn-ghost" id="pick-cancel" data-i18n="todo.pick.cancel">反悔</button>
+        </div>
       </div>
     </form>
 
@@ -129,7 +132,7 @@
       <ul class="about-list">
         <li data-i18n="todo.about.1">放 3 天冒小芽，7 天長一叢，14 天長滿，馬鈴薯會來問你要拿它怎麼辦。</li>
         <li data-i18n="todo.about.2">幫你挑的時候，放越久的越容易被挑中。沒填要多久的，馬鈴薯當作都做得完。</li>
-        <li data-i18n="todo.about.3">挑好之後只能換一次，而且你說有多少時間，那段時間內就都是它。</li>
+        <li data-i18n="todo.about.3">挑好之後只能換一次，而且你說有多少時間，那段時間內就都是它。真的不想做，按「反悔」就能重新挑。</li>
         <li data-i18n="todo.about.4">一週從星期一開始算。做完的事保留到下週結束，之後只留數量。</li>
         <li data-i18n="todo.about.5">資料只存在這台裝置的瀏覽器裡，不會上傳，也不會同步到別台。清除瀏覽資料就會不見；用 iPhone 的話，建議加到主畫面，太久沒開才不會被 Safari 清掉。</li>
       </ul>
@@ -153,6 +156,7 @@
     <div class="focus-actions">
       <button type="button" class="btn" id="focus-done" data-i18n="todo.focus.done">做完了，收成</button>
       <button type="button" class="btn btn-ghost" id="focus-again" data-i18n="todo.focus.again">換一件（只有一次）</button>
+      <button type="button" class="btn btn-ghost" id="focus-cancel" data-i18n="todo.focus.cancel">反悔，不做這件</button>
       <button type="button" class="link-btn" id="focus-close" data-i18n="todo.focus.close">先回清單</button>
     </div>
   </dialog>
