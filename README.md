@@ -19,6 +19,7 @@
 | 🖼️ 圖片壓縮 | `tools/image-compress/` | 在瀏覽器內壓縮、縮小、轉檔（JPEG／WebP／AVIF／PNG），可指定檔案大小、批次下載 ZIP、前後比較，圖片不上傳 |
 | 📶 網路速度測試 | `tools/speedtest/` | 測量延遲、抖動、下載與上傳速度（連到 Cloudflare 公開測速伺服器），保留最近 20 筆紀錄 |
 | 📢 手機舉牌 | `tools/sign/` | 全螢幕大字或跑馬燈，字自動放到最大並平均斷行；橫拿時由網頁自己轉向（不受直向鎖定影響）；8 種配色、閃爍、舉牌時螢幕保持亮著 |
+| 🎁 抽獎機 | `tools/draw/` | 尾牙、活動用的大螢幕抽獎：貼名單或設號碼範圍，分獎項抽、一次可抽多名；中過的自動移出、加碼獎所有人都能抽、不在場可作廢重抽；結果先存檔再揭曉，重新整理不會不見 |
 
 ## 目錄結構
 
@@ -77,6 +78,12 @@ tools/
     sign.js                斷行、找最大字級、跑馬燈速度
     i18n.js                這個工具的繁中／英文字串
     app.js                 畫面互動、全螢幕、螢幕保持亮著
+  draw/
+    index.html             抽獎機頁
+    draw.css               獎項、結果、大螢幕樣式
+    draw.js                解析名單與號碼、中獎資格、公平抽出、大螢幕排版
+    i18n.js                這個工具的繁中／英文字串
+    app.js                 畫面互動、大螢幕、作廢重抽、螢幕保持亮著
   image-compress/
     index.html             圖片壓縮頁
     image.css              拖放區、清單、前後比較樣式
@@ -130,7 +137,7 @@ node --test
 node scripts/check.mjs
 ```
 
-- `node --test`：跑 `tests/` 裡的單元測試（電費、分帳、番茄鐘、手機舉牌的計算核心）
+- `node --test`：跑 `tests/` 裡的單元測試（電費、分帳、番茄鐘、手機舉牌、抽獎機的計算核心）
 - `node scripts/check.mjs`：檢查 `sw.js` 的快取清單有沒有漏檔、網站檔案改了 `VERSION` 有沒有加、繁中與英文翻譯 key 是否一致、HTML／JS 用到的 key 是否都有定義、每頁的 canonical 與 sitemap
 - 啟用 commit 前自動檢查（只要一次）：
 

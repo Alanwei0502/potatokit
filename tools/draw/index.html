@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="draw.title">抽獎機｜PotatoKit 馬鈴薯工具箱</title>
+  <meta name="description" data-i18n-attr="content: draw.desc" content="尾牙、活動用的大螢幕抽獎：貼上名單或設定號碼範圍，分獎項抽，中過的自動移出，不在場可以作廢重抽。名單不上傳，離線也能用。">
+  <meta name="theme-color" content="#2f2c2a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PotatoKit 馬鈴薯工具箱">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:url" content="https://alanwei0502.github.io/potatokit/tools/draw/">
+  <meta property="og:title" content="抽獎機｜PotatoKit 馬鈴薯工具箱">
+  <meta property="og:description" content="尾牙、活動用的大螢幕抽獎：貼上名單或設定號碼範圍，分獎項抽，中過的自動移出，不在場可以作廢重抽。名單不上傳，離線也能用。">
+  <meta property="og:image" content="https://alanwei0502.github.io/potatokit/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PotatoKit 馬鈴薯工具箱：戴安全帽、提工具箱的馬鈴薯吉祥物">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://alanwei0502.github.io/potatokit/tools/draw/">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../assets/icons/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="PotatoKit">
+  <script src="../../assets/core.js"></script>
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="draw.css">
+  <script src="../../assets/pwa.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand back" href="../../" data-i18n-attr="aria-label: nav.home" aria-label="回馬鈴薯工具箱首頁"><picture><source srcset="../../assets/badge.avif" type="image/avif"><img src="../../assets/badge.png" alt="" width="128" height="128"></picture><span>Potato<span class="kit">Kit</span></span></a>
+      <span class="crumb" data-i18n="tool.draw.name">抽獎機</span>
+      <div class="header-actions" data-header-actions></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-title"><span class="tool-icon" aria-hidden="true">🎁</span><h1 data-i18n="tool.draw.name">抽獎機</h1></div>
+    <p class="lead" data-i18n="draw.lead">尾牙、活動用的大螢幕抽獎。名單貼上、獎項排好，接上投影機就能開抽。</p>
+
+    <form class="card" autocomplete="off">
+      <h2 data-i18n="draw.people">誰來抽</h2>
+      <fieldset class="field" id="field-mode">
+        <legend class="label" data-i18n="draw.mode">抽名字還是號碼</legend>
+        <div class="segmented">
+          <input type="radio" name="mode" id="mode-names" value="names" checked><label for="mode-names" data-i18n="draw.mode.names">名單</label>
+          <input type="radio" name="mode" id="mode-numbers" value="numbers"><label for="mode-numbers" data-i18n="draw.mode.numbers">號碼</label>
+        </div>
+        <p class="hint" id="mode-locked" data-i18n="draw.mode.locked" hidden>已經開始抽了。要換方式，請先清除抽獎結果。</p>
+      </fieldset>
+      <div id="panel-names">
+        <div class="field">
+          <label for="names" data-i18n="draw.names">名單（一行一個人）</label>
+          <textarea id="names" rows="8" spellcheck="false" data-i18n-attr="placeholder: draw.names.ph" placeholder="直接從 Excel 整欄複製貼上" aria-describedby="people-count"></textarea>
+        </div>
+      </div>
+      <div id="panel-numbers" hidden>
+        <div class="row">
+          <div class="field">
+            <label for="from" data-i18n="draw.from">從幾號</label>
+            <input type="text" id="from" inputmode="numeric" enterkeyhint="done" maxlength="7">
+          </div>
+          <div class="field">
+            <label for="to" data-i18n="draw.to">到幾號</label>
+            <input type="text" id="to" inputmode="numeric" enterkeyhint="done" maxlength="7">
+          </div>
+        </div>
+        <div class="field">
+          <label for="skip" data-i18n="draw.skip">不抽的號碼（可不填）</label>
+          <input type="text" id="skip" data-i18n-attr="placeholder: draw.skip.ph" placeholder="例如 4, 13, 101-110">
+        </div>
+      </div>
+      <p class="people-count" id="people-count" aria-live="polite"></p>
+    </form>
+
+    <form class="card" autocomplete="off">
+      <h2 data-i18n="draw.prizes">有哪些獎</h2>
+      <p class="hint prizes-hint" data-i18n="draw.prizes.hint">由上往下抽，建議小獎排前面、頭獎留最後。活動中也能回來加碼。</p>
+      <ol class="prizes" id="prizes"></ol>
+      <button type="button" class="btn btn-ghost add-prize" id="add-prize" data-i18n="draw.prize.add">＋ 加一個獎</button>
+    </form>
+
+    <div class="draw-go">
+      <button type="button" class="btn" id="open" data-i18n="draw.open">🎁 開啟大螢幕</button>
+      <p class="hint" id="open-hint" aria-live="polite"></p>
+      <p class="note" id="save-warn" role="alert"></p>
+    </div>
+
+    <section class="card" id="results" hidden>
+      <h2 data-i18n="draw.results">抽獎結果</h2>
+      <div id="result-list"></div>
+      <div class="draw-actions">
+        <button type="button" class="btn" id="copy" data-i18n="draw.copy">複製得獎名單</button>
+        <button type="button" class="link-btn" id="clear" data-i18n="draw.clear">清除抽獎結果</button>
+      </div>
+    </section>
+
+    <section class="card about">
+      <h2 data-i18n="draw.about">小提醒</h2>
+      <ul class="about-list">
+        <li data-i18n="draw.about.1">在大螢幕上按空白鍵（或簡報筆的下一頁）開始，再按一次停。收起來按 Esc。</li>
+        <li data-i18n="draw.about.2">按下「開始」的那一刻，結果就已經隨機抽好並存檔，名字滾動只是揭曉的效果，什麼時候喊停都不影響結果。</li>
+        <li data-i18n="draw.about.3">得獎人不在場，點大螢幕上的名字就能作廢，名額會空出來重抽，那個人之後也不會再被抽到。</li>
+        <li data-i18n="draw.about.4">同名同姓的人請加上部門或員編，不然會被當成同一個人。</li>
+        <li data-i18n="draw.about.5">每抽一次就自動存檔，重新整理也不會不見。名單只存在這台裝置的瀏覽器裡，不會上傳；借用別人的電腦，記得最後把名單和結果清掉。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a href="../../" data-i18n="footer.back">← 回馬鈴薯工具箱</a></footer>
+
+  <!-- 大螢幕 -->
+  <div class="draw-stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="stage-prize" tabindex="-1" hidden>
+    <div class="stage-top">
+      <h2 id="stage-prize"></h2>
+      <p id="stage-left"></p>
+    </div>
+    <div class="stage-board" id="board"></div>
+    <p class="visually-hidden" id="stage-live" aria-live="assertive"></p>
+    <div class="stage-bar">
+      <label><span data-i18n="draw.stage.prize">獎項</span><select id="stage-select"></select></label>
+      <label><span data-i18n="draw.stage.batch">一次抽</span><select id="stage-batch"></select></label>
+      <button type="button" class="btn stage-go" id="go"></button>
+      <button type="button" class="btn btn-ghost" id="close" data-i18n="draw.close">收起來</button>
+    </div>
+    <dialog class="void-dialog" id="void-dialog" aria-labelledby="void-title">
+      <h2 id="void-title"></h2>
+      <p data-i18n="draw.void.lead">作廢後名額會空出來重抽，這個人之後也不會再被抽到。按錯可以在設定頁復原。</p>
+      <div class="void-actions">
+        <button type="button" class="btn btn-ghost" id="void-cancel" data-i18n="draw.void.cancel" autofocus>取消</button>
+        <button type="button" class="btn" id="void-ok" data-i18n="draw.void.ok">作廢</button>
+      </div>
+    </dialog>
+  </div>
+
+  <script src="draw.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

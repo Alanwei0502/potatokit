@@ -1,0 +1,124 @@
+/* 抽獎機（沿用 PotatoKit 貼紙風格） */
+
+#panel-names[hidden], #panel-numbers[hidden], #results[hidden] { display: none; }
+#names { min-height: 180px; }
+.people-count { margin: 0; font-weight: 700; }
+
+/* 獎項 */
+.prizes-hint { margin: -4px 0 14px; }
+.prizes { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 12px; }
+.prize {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px 44px;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 12px;
+  border: 2.5px solid var(--outline);
+  border-radius: 16px;
+  background: var(--bg);
+}
+.prize-count { position: relative; }
+.prize-count input { padding-right: 72px; font-variant-numeric: tabular-nums; }
+html[lang^="zh"] .prize-count input { padding-right: 40px; }
+.prize-count span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.9rem; pointer-events: none; }
+.prize .check { grid-column: 1 / -1; font-size: 0.9rem; }
+.prize-done { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 0.9rem; font-weight: 700; }
+.prize-done:empty { display: none; }
+.prize-x {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font: 700 1.5rem/1 var(--font-display);
+  cursor: pointer;
+}
+.prize-x:disabled { opacity: 0.3; cursor: not-allowed; }
+.add-prize { width: 100%; }
+/* 窄螢幕：名稱一行、名額一行，字才不會被切掉 */
+@media (max-width: 560px) {
+  .prize { grid-template-columns: minmax(0, 1fr) 44px; }
+  .prize-count { grid-area: 2 / 1; width: 150px; }
+  .prize-x { grid-area: 1 / 2; }
+}
+
+.draw-go { text-align: center; margin-bottom: 24px; }
+.draw-go .btn { width: 100%; font-size: 1.25rem; min-height: 58px; }
+
+/* 結果 */
+.result-group { margin-bottom: 16px; }
+.result-group h3 { margin: 0 0 4px; font-size: 1rem; }
+.result-group ul { list-style: none; margin: 0; padding: 0; }
+.result-group li { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--line); }
+.result-group li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.result-group li.is-void > span:first-child { text-decoration: line-through; color: var(--muted); }
+.void-tag { color: var(--muted); font-size: 0.85rem; }
+.result-group .link-btn:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: none; }
+.draw-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* ---- 大螢幕：不跟著深淺色切換，投影才清楚 ---- */
+.draw-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 2vh;
+  padding: calc(2vh + env(safe-area-inset-top)) calc(3vw + env(safe-area-inset-right)) calc(2vh + env(safe-area-inset-bottom)) calc(3vw + env(safe-area-inset-left));
+  background: #2f2c2a;
+  color: #fff;
+}
+.draw-stage[hidden] { display: none; }
+.draw-stage:focus { outline: none; }
+html.stage-open { overflow: hidden; }
+.stage-top { text-align: center; }
+.stage-top h2 { margin: 0; color: var(--hat); font-size: clamp(1.8rem, 9vmin, 6rem); line-height: 1.15; overflow-wrap: anywhere; }
+.stage-top p { margin: 0; color: #e9dfd2; font-size: clamp(1rem, 3vmin, 2rem); }
+
+.stage-board { display: grid; place-content: center; justify-items: center; overflow: hidden; }
+.stage-ready { margin: 0; text-align: center; font: 900 clamp(1.5rem, 7vmin, 5rem) var(--font-display); }
+/* 尺寸以 em 計，要和 draw.js 的 CELL 一致 */
+.cells { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25em; font-family: var(--font-display); font-weight: 900; }
+.cell {
+  display: grid;
+  place-items: center;
+  height: 1.7em;
+  padding: 0;
+  border: 0;
+  border-radius: 0.3em;
+  background: #fff;
+  color: #241c17;
+  font: inherit;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cell.is-new { background: #f6c23e; }
+.cell.is-rolling { background: #48423e; color: #fff; cursor: default; }
+.cell:focus-visible { outline: 4px solid #fff; outline-offset: 2px; border-radius: 0.3em; }
+.draw-measure { position: absolute; left: 0; top: 0; visibility: hidden; font: 900 100px var(--font-display); white-space: pre; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .cell.is-new { animation: cell-pop 0.35s ease-out; }
+  @keyframes cell-pop { from { transform: scale(0.7); } 70% { transform: scale(1.06); } }
+}
+
+.stage-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 10px 14px; }
+.stage-bar label { display: grid; gap: 2px; color: #e9dfd2; font-size: 0.85rem; min-width: 0; }
+.stage-bar select { width: auto; max-width: 220px; min-height: 48px; background: #48423e; color: #fff; border-color: #8d8176; }
+.stage-bar select:disabled { opacity: 0.5; }
+.stage-bar .btn { min-height: 48px; }
+.stage-go { min-width: 200px; font-size: 1.25rem; }
+.draw-stage :focus-visible { outline-color: var(--hat); }
+
+.void-dialog {
+  width: min(92vw, 460px);
+  padding: 22px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+.void-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.void-dialog h2 { overflow-wrap: anywhere; }
+.void-actions { display: flex; justify-content: flex-end; gap: 10px; }
