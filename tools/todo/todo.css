@@ -30,12 +30,19 @@
 }
 
 /* 挑一件 */
-/* 六個選項，窄螢幕排成兩排 */
-@media (max-width: 640px) {
-  .minutes { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; border-radius: 16px; }
-  .minutes label:nth-of-type(3) { border-right: 0; }
-  .minutes label:nth-of-type(-n+3) { border-bottom: 2.5px solid var(--outline); }
+/* 11 個選項排成格子，最後一個佔兩格剛好補滿。格線是底色從縫隙透出來 */
+.minutes {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2.5px;
+  width: min(100%, 640px);
+  border-radius: 16px;
+  background: var(--outline);
 }
+.minutes label { padding: 7px 4px; border-right: 0; background: var(--surface); }
+.minutes label:last-of-type { grid-column: span 2; }
+@media (max-width: 640px) { .minutes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 #pick-none { margin: 10px 0 0; }
 #pick-none:empty { display: none; }
 #pick-current-text { margin: 0 0 14px; overflow-wrap: anywhere; }

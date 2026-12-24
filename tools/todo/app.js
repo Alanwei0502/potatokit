@@ -5,7 +5,11 @@
   const $ = (id) => document.getElementById(id);
   const KEY = "potatokit.todo.v1";
   const fmt = (n) => n.toLocaleString(PK.locale());
-  const clock = (ts) => new Date(ts).toLocaleTimeString(PK.locale(), { hour: "2-digit", minute: "2-digit", hour12: false });
+  /** 幾點幾分；不是今天就加上日期 */
+  function clock(ts) {
+    const d = new Date(ts), time = d.toLocaleTimeString(PK.locale(), { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    return d.toDateString() === new Date().toDateString() ? time : `${d.getMonth() + 1}/${d.getDate()} ${time}`;
+  }
   const el = (tag, className, text) => {
     const n = document.createElement(tag);
     if (className) n.className = className;

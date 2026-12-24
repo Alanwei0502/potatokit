@@ -80,6 +80,11 @@ window.PotatoKit.add({
     "todo.size.60": "1 小時",
     "todo.size.120": "2 小時",
     "todo.size.180": "3 小時",
+    "todo.size.240": "4 小時",
+    "todo.size.300": "5 小時",
+    "todo.size.360": "6 小時",
+    "todo.size.720": "半天",
+    "todo.size.1440": "一天",
 
     "todo.harvest": "收成",
     "todo.harvest.week": "看哪一週",
@@ -195,6 +200,11 @@ window.PotatoKit.add({
     "todo.size.60": "1 hour",
     "todo.size.120": "2 hours",
     "todo.size.180": "3 hours",
+    "todo.size.240": "4 hours",
+    "todo.size.300": "5 hours",
+    "todo.size.360": "6 hours",
+    "todo.size.720": "Half a day",
+    "todo.size.1440": "1 day",
 
     "todo.harvest": "Harvest",
     "todo.harvest.week": "Which week",
